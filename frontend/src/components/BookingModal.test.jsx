@@ -29,7 +29,7 @@ describe('BookingModal', () => {
 
   it('does not let tickets exceed available seats', async () => {
     render(<BookingModal event={event} onClose={() => {}} onBooked={() => {}} />)
-    const input = screen.getByLabelText(/tickets/i)
+    const input = screen.getByLabelText(/^tickets$/i)
     await userEvent.clear(input)
     await userEvent.type(input, '9')
     expect(screen.getByText(/only 5 seats/i)).toBeInTheDocument()
