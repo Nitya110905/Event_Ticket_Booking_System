@@ -37,7 +37,7 @@ describe('RegisterPage', () => {
     await userEvent.type(screen.getByLabelText(/username/i), username)
     await userEvent.type(screen.getByLabelText(/email/i), email)
     await userEvent.type(screen.getByLabelText(/^password$/i), password)
-    await userEvent.type(screen.getByLabelText(/confirm/i), confirm)
+    await userEvent.type(screen.getByLabelText(/repeat password/i), confirm)
     await userEvent.click(screen.getByRole('button', { name: /sign up/i }))
   }
 

@@ -36,7 +36,7 @@ export default function RegisterPage() {
     setLoading(true)
     try {
       await register({ username: form.username.trim(), email: form.email.trim(), password: form.password })
-      toast.success('Account created. Enjoy the show!')
+      toast.success('Signed up and logged in')
       navigate('/', { replace: true })
     } catch (err) {
       setError(getErrorMessage(err, 'Could not create your account'))
@@ -46,34 +46,34 @@ export default function RegisterPage() {
   }
 
   return (
-    <AuthShell title="Create your account" subtitle="It takes less than a minute.">
+    <AuthShell title="Sign up" subtitle="You need an account to book seats." stock="bg-stock-pink">
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         <div>
-          <label htmlFor="username" className="label">Username</label>
-          <input id="username" name="username" className="input" value={form.username} onChange={handleChange} autoFocus />
+          <label htmlFor="username" className="field-label">Username</label>
+          <input id="username" name="username" className="field" value={form.username} onChange={handleChange} autoFocus />
         </div>
         <div>
-          <label htmlFor="email" className="label">Email</label>
-          <input id="email" name="email" type="email" className="input" value={form.email} onChange={handleChange} />
+          <label htmlFor="email" className="field-label">Email</label>
+          <input id="email" name="email" type="email" className="field" value={form.email} onChange={handleChange} />
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="password" className="label">Password</label>
-            <input id="password" name="password" type="password" className="input" value={form.password} onChange={handleChange} />
+            <label htmlFor="password" className="field-label">Password</label>
+            <input id="password" name="password" type="password" className="field" value={form.password} onChange={handleChange} />
           </div>
           <div>
-            <label htmlFor="confirm" className="label">Confirm</label>
-            <input id="confirm" name="confirm" type="password" className="input" value={form.confirm} onChange={handleChange} />
+            <label htmlFor="confirm" className="field-label">Repeat password</label>
+            <input id="confirm" name="confirm" type="password" className="field" value={form.confirm} onChange={handleChange} />
           </div>
         </div>
-        {error && <p className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{error}</p>}
-        <button type="submit" className="btn-primary w-full" disabled={loading}>
-          {loading ? 'Creating account...' : 'Sign up'}
+        {error && <p className="rounded-md bg-white/70 px-3 py-2 text-sm font-medium text-stamp">{error}</p>}
+        <button type="submit" className="button-ink w-full" disabled={loading}>
+          {loading ? 'Signing up...' : 'Sign up'}
         </button>
       </form>
-      <p className="mt-6 text-center text-sm text-slate-400">
+      <p className="mt-6 text-sm text-ink-soft">
         Already have an account?{' '}
-        <Link to="/login" className="font-semibold text-violet-300 hover:text-violet-200">
+        <Link to="/login" className="font-semibold text-ink underline underline-offset-4">
           Log in
         </Link>
       </p>

@@ -24,7 +24,7 @@ export default function LoginPage() {
     setLoading(true)
     try {
       await login(form)
-      toast.success('Welcome back!')
+      toast.success('Logged in')
       navigate(location.state?.from?.pathname || '/', { replace: true })
     } catch (err) {
       setError(getErrorMessage(err, 'Invalid username or password'))
@@ -34,24 +34,24 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthShell title="Welcome back" subtitle="Log in to book tickets and manage your bookings.">
+    <AuthShell title="Log in" subtitle="Log in to book seats and see your bookings.">
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label htmlFor="username" className="label">Username</label>
-          <input id="username" name="username" className="input" value={form.username} onChange={handleChange} required autoFocus />
+          <label htmlFor="username" className="field-label">Username</label>
+          <input id="username" name="username" className="field" value={form.username} onChange={handleChange} required autoFocus />
         </div>
         <div>
-          <label htmlFor="password" className="label">Password</label>
-          <input id="password" name="password" type="password" className="input" value={form.password} onChange={handleChange} required />
+          <label htmlFor="password" className="field-label">Password</label>
+          <input id="password" name="password" type="password" className="field" value={form.password} onChange={handleChange} required />
         </div>
-        {error && <p className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{error}</p>}
-        <button type="submit" className="btn-primary w-full" disabled={loading}>
+        {error && <p className="rounded-md bg-white/70 px-3 py-2 text-sm font-medium text-stamp">{error}</p>}
+        <button type="submit" className="button-ink w-full" disabled={loading}>
           {loading ? 'Logging in...' : 'Log in'}
         </button>
       </form>
-      <p className="mt-6 text-center text-sm text-slate-400">
-        New here?{' '}
-        <Link to="/register" className="font-semibold text-violet-300 hover:text-violet-200">
+      <p className="mt-6 text-sm text-ink-soft">
+        No account yet?{' '}
+        <Link to="/register" className="font-semibold text-ink underline underline-offset-4">
           Create an account
         </Link>
       </p>
