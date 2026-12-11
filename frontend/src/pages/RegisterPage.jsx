@@ -46,25 +46,23 @@ export default function RegisterPage() {
   }
 
   return (
-    <AuthShell title="Sign up" subtitle="You need an account to book seats." stock="bg-stock-pink">
+    <AuthShell title="Sign up" subtitle="You need an account to book seats.">
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         <div>
           <label htmlFor="username" className="field-label">Username</label>
-          <input id="username" name="username" className="field" value={form.username} onChange={handleChange} autoFocus />
+          <input id="username" name="username" autoComplete="username" className="field" value={form.username} onChange={handleChange} autoFocus />
         </div>
         <div>
           <label htmlFor="email" className="field-label">Email</label>
-          <input id="email" name="email" type="email" className="field" value={form.email} onChange={handleChange} />
+          <input id="email" name="email" type="email" autoComplete="email" className="field" value={form.email} onChange={handleChange} />
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="password" className="field-label">Password</label>
-            <input id="password" name="password" type="password" className="field" value={form.password} onChange={handleChange} />
-          </div>
-          <div>
-            <label htmlFor="confirm" className="field-label">Repeat password</label>
-            <input id="confirm" name="confirm" type="password" className="field" value={form.confirm} onChange={handleChange} />
-          </div>
+        <div>
+          <label htmlFor="password" className="field-label">Password</label>
+          <input id="password" name="password" type="password" autoComplete="new-password" placeholder="At least 8 characters" className="field" value={form.password} onChange={handleChange} />
+        </div>
+        <div>
+          <label htmlFor="confirm" className="field-label">Repeat password</label>
+          <input id="confirm" name="confirm" type="password" autoComplete="new-password" className="field" value={form.confirm} onChange={handleChange} />
         </div>
         {error && <p className="rounded-md bg-white/70 px-3 py-2 text-sm font-medium text-stamp">{error}</p>}
         <button type="submit" className="button-ink w-full" disabled={loading}>

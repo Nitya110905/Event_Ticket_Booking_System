@@ -45,7 +45,7 @@ export default function Navbar() {
 
         <div className="hidden flex-1 items-center gap-7 pl-6 md:flex">{links}</div>
 
-        <div className="hidden items-center gap-4 md:flex">
+        <div className="hidden items-center gap-6 md:flex">
           {isAuthenticated ? (
             <>
               <span className="flex items-center gap-2 text-[15px]">
@@ -58,12 +58,12 @@ export default function Navbar() {
             </>
           ) : (
             <>
-              <Link to="/login" className="text-[15px] font-medium text-ink-soft hover:text-ink">
+              <NavLink to="/login" className={linkClass}>
                 Log in
-              </Link>
-              <Link to="/register" className="button-ink py-2">
+              </NavLink>
+              <NavLink to="/register" className={linkClass}>
                 Sign up
-              </Link>
+              </NavLink>
             </>
           )}
         </div>
@@ -92,7 +92,7 @@ export default function Navbar() {
               <Link to="/login" className="button-line" onClick={close}>
                 Log in
               </Link>
-              <Link to="/register" className="button-ink" onClick={close}>
+              <Link to="/register" className="button-line" onClick={close}>
                 Sign up
               </Link>
             </div>

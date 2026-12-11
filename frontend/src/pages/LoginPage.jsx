@@ -38,11 +38,11 @@ export default function LoginPage() {
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label htmlFor="username" className="field-label">Username</label>
-          <input id="username" name="username" className="field" value={form.username} onChange={handleChange} required autoFocus />
+          <input id="username" name="username" autoComplete="username" className="field" value={form.username} onChange={handleChange} required autoFocus />
         </div>
         <div>
           <label htmlFor="password" className="field-label">Password</label>
-          <input id="password" name="password" type="password" className="field" value={form.password} onChange={handleChange} required />
+          <input id="password" name="password" type="password" autoComplete="current-password" className="field" value={form.password} onChange={handleChange} required />
         </div>
         {error && <p className="rounded-md bg-white/70 px-3 py-2 text-sm font-medium text-stamp">{error}</p>}
         <button type="submit" className="button-ink w-full" disabled={loading}>
