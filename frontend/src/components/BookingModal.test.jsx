@@ -1,10 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render as rtlRender, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import userEvent from '@testing-library/user-event'
 import BookingModal from './BookingModal'
 import * as eventsApi from '../api/events'
 
 vi.mock('../api/events')
+
+const render = (ui) => rtlRender(<MemoryRouter>{ui}</MemoryRouter>)
 
 const event = {
   id: 7,
@@ -45,6 +48,8 @@ describe('BookingModal', () => {
     await userEvent.click(screen.getByRole('button', { name: /confirm/i }))
     expect(eventsApi.bookTickets).toHaveBeenCalledWith(7, 2)
     expect(onBooked).toHaveBeenCalledWith(booking, 2)
+    expect(await screen.findByText(/2 seats are held/i)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /see my bookings/i })).toHaveAttribute('href', '/bookings')
   })
 
   it('shows the server error when booking fails', async () => {
