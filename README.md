@@ -1,4 +1,4 @@
-# TicketVerse – Event Ticket Booking System
+# Front Row – Event Ticket Booking System
 
 A full-stack event ticket booking app. Users can browse upcoming concerts, conferences, sports and theatre events, search and filter them, book tickets and manage their bookings. Admins can create, update and delete events and add seats.
 
@@ -33,7 +33,7 @@ Event_Ticket_Booking_System/
 - Book button with a ticket picker and live total; disabled when sold out or the event has started
 - My Bookings page with tabs (upcoming, past, cancelled) and cancel option for bookings that can still be cancelled
 - Admin panel to create, edit and delete events and add seats
-- Fully responsive with a dark, gradient based design
+- Responsive paper ticket design: each category is printed on its own ticket colour, and the stub tears off when a booking is confirmed
 
 ## Running the frontend locally
 
@@ -84,16 +84,30 @@ Frontend suite (`npm run coverage`):
 
 ```
 Test Files  14 passed (14)
-     Tests  73 passed (73)
+     Tests  76 passed (76)
 
-Coverage: 93.6% statements · 86.2% branches · 93.6% lines
+Coverage: 93.2% statements, 86.4% branches, 93.2% lines
 ```
 
 Tests cover the booking rules (ticket count, sold out, past events, cancellation), formatters, auth context, route guards, login/register forms, event card, booking modal, search filters, events page, bookings page, admin panel and API calls.
 
 ## Screenshots
 
-Screenshots will be added once the backend is connected.
+Taken with sample data while the backend is being built.
+
+| What's on | Filters |
+| --- | --- |
+| ![What's on](docs/screenshots/events.png) | ![Filters](docs/screenshots/filters.png) |
+
+| Booking confirmed | My bookings |
+| --- | --- |
+| ![Booking confirmed](docs/screenshots/booked.png) | ![My bookings](docs/screenshots/bookings.png) |
+
+| Manage events | Log in |
+| --- | --- |
+| ![Manage events](docs/screenshots/admin.png) | ![Log in](docs/screenshots/login.png) |
+
+<img src="docs/screenshots/events-mobile.png" alt="What's on, mobile" width="300" />
 
 ## My AI Usage
 
@@ -105,6 +119,7 @@ Screenshots will be added once the backend is connected.
 - Generated boilerplate for the Vite + Tailwind setup and the axios client
 - Helped write tests first for the booking rules and components, then the code to make them pass
 - Built larger pieces like the events dashboard and the admin panel, which I then reviewed and adjusted
+- Used the frontend-design skill to rework the visual design into the paper ticket look, then checked it with screenshots
 - Debugged tooling issues, for example jsdom and jest-dom version mismatches with Node 20
 
 **Reflection**
