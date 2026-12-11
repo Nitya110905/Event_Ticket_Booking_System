@@ -6,6 +6,7 @@ import {
   canCancelBooking,
   validateTicketCount,
   bookingTotal,
+  seatsLabel,
 } from './events'
 
 const now = new Date('2026-06-01T10:00:00Z')
@@ -83,5 +84,13 @@ describe('validateTicketCount', () => {
 describe('bookingTotal', () => {
   it('multiplies ticket price by count', () => {
     expect(bookingTotal('499.00', 3)).toBe(1497)
+  })
+})
+
+describe('seatsLabel', () => {
+  it('uses singular and plural correctly', () => {
+    expect(seatsLabel(1)).toBe('1 seat left')
+    expect(seatsLabel(1200)).toBe('1,200 seats left')
+    expect(seatsLabel(0)).toBe('No seats left')
   })
 })

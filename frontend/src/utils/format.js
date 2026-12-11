@@ -43,3 +43,12 @@ export function getErrorMessage(error, fallback = 'Something went wrong') {
   if (typeof first === 'string') return first
   return fallback
 }
+
+export function formatShortDate(value) {
+  return new Date(value).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })
+}
+
+export function formatAmount(value) {
+  const amount = Number(value) || 0
+  return Number.isInteger(amount) ? `₹${amount.toLocaleString('en-IN')}` : formatPrice(amount)
+}

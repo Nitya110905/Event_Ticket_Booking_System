@@ -26,3 +26,9 @@ export function validateTicketCount(value, seatsAvailable) {
 export function bookingTotal(price, count) {
   return Math.round(Number(price) * count * 100) / 100
 }
+
+export function seatsLabel(seats) {
+  const count = Number(seats)
+  if (count <= 0) return 'No seats left'
+  return `${count.toLocaleString('en-IN')} ${count === 1 ? 'seat' : 'seats'} left`
+}

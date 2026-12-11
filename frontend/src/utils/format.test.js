@@ -1,9 +1,19 @@
 import { describe, it, expect } from 'vitest'
-import { formatPrice, toDateTimeLocal, getErrorMessage } from './format'
+import { formatPrice, formatAmount, toDateTimeLocal, getErrorMessage } from './format'
 
 describe('formatPrice', () => {
   it('formats numbers as rupees', () => {
     expect(formatPrice('1500')).toBe('₹1,500.00')
+  })
+})
+
+describe('formatAmount', () => {
+  it('drops the paise for whole amounts', () => {
+    expect(formatAmount('1500.00')).toBe('₹1,500')
+  })
+
+  it('keeps the paise when present', () => {
+    expect(formatAmount('99.50')).toBe('₹99.50')
   })
 })
 

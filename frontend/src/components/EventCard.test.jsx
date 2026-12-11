@@ -19,7 +19,7 @@ describe('EventCard', () => {
     render(<EventCard event={base} onBook={() => {}} />)
     expect(screen.getByText('Indie Night')).toBeInTheDocument()
     expect(screen.getByText('Blue Hall')).toBeInTheDocument()
-    expect(screen.getByText('₹799.00')).toBeInTheDocument()
+    expect(screen.getByText('₹799')).toBeInTheDocument()
     expect(screen.getByText(/40 seats left/i)).toBeInTheDocument()
   })
 

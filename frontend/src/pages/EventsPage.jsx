@@ -1,33 +1,44 @@
-import { useCallback, useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import EventCard from '../components/EventCard'
 import BookingModal from '../components/BookingModal'
 import SearchFilters from '../components/SearchFilters'
-import { EMPTY_FILTERS, hasActiveFilters } from '../utils/filters'
 import { CardSkeleton, EmptyState, ErrorState } from '../components/States'
 import { fetchEvents, searchEvents } from '../api/events'
-import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
-import { getErrorMessage } from '../utils/format'
+import { canBook } from '../utils/events'
+import { EMPTY_FILTERS, hasActiveFilters } from '../utils/filters'
+import { formatShortDate, getErrorMessage } from '../utils/format'
+
+function NextUp({ events }) {
+  const next = useMemo(
+    () => events.filter((e) => canBook(e)).sort((a, b) => new Date(a.date_time) - new Date(b.date_time))[0],
+    [events],
+  )
+  if (!next) return null
+  return (
+    <p className="mt-4 max-w-2xl text-lg text-ink-soft">
+      Next up: <span className="font-semibold text-ink">{next.name}</span> at {next.venue}, {formatShortDate(next.date_time)}.
+    </p>
+  )
+}
 
 export default function EventsPage() {
-  const { user } = useAuth()
   const toast = useToast()
-  const navigate = useNavigate()
   const [events, setEvents] = useState([])
   const [filters, setFilters] = useState(EMPTY_FILTERS)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [selected, setSelected] = useState(null)
+  const [formKey, setFormKey] = useState(0)
 
   const load = useCallback(async (activeFilters) => {
     setLoading(true)
     setError('')
     try {
       const data = hasActiveFilters(activeFilters) ? await searchEvents(activeFilters) : await fetchEvents()
-      setEvents(data)
+      setEvents([...data].sort((a, b) => new Date(a.date_time) - new Date(b.date_time)))
     } catch (err) {
-      setError(getErrorMessage(err, 'Could not load events'))
+      setError(getErrorMessage(err, 'The events list could not be loaded.'))
     } finally {
       setLoading(false)
     }
@@ -43,36 +54,37 @@ export default function EventsPage() {
         event.id === selected.id ? { ...event, seats_available: Number(event.seats_available) - count } : event,
       ),
     )
-    setSelected(null)
-    toast.success(`Booked ${count} ticket${count > 1 ? 's' : ''} for ${selected.name}`)
+    toast.success(`Booked ${count} ${count === 1 ? 'ticket' : 'tickets'} for ${selected.name}`)
+  }
+
+  const clearFilters = () => {
+    setFilters(EMPTY_FILTERS)
+    setFormKey((key) => key + 1)
   }
 
   const filtered = hasActiveFilters(filters)
 
   return (
-    <div className="space-y-8">
-      <section className="relative overflow-hidden rounded-3xl border border-ink-700 bg-gradient-to-br from-violet-600/30 via-ink-900 to-fuchsia-600/20 px-6 py-10 sm:px-10">
-        <div className="absolute -right-10 -top-10 h-48 w-48 rounded-full bg-fuchsia-500/30 blur-3xl" />
-        <div className="absolute -bottom-16 left-1/3 h-48 w-48 rounded-full bg-violet-500/30 blur-3xl" />
-        <div className="relative">
-          <p className="text-sm font-semibold text-violet-300">Hey {user?.username} 👋</p>
-          <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">What are you up for next?</h1>
-          <p className="mt-2 max-w-xl text-slate-300">
-            Browse upcoming concerts, conferences, sports and theatre. Pick your seats in seconds.
-          </p>
-        </div>
-      </section>
+    <div>
+      <header className="mb-10">
+        <h1 className="font-display text-[64px] font-black uppercase leading-[0.85] sm:text-[96px]">What's on</h1>
+        {!filtered && <NextUp events={events} />}
+      </header>
 
-      <SearchFilters onSearch={setFilters} />
+      <SearchFilters key={formKey} onSearch={setFilters} />
 
-      <section>
-        <div className="mb-4 flex items-baseline justify-between">
-          <h2 className="text-xl font-bold">{filtered ? 'Search results' : 'Upcoming events'}</h2>
-          {!loading && !error && <span className="text-sm text-slate-500">{events.length} found</span>}
+      <section className="mt-10" aria-live="polite">
+        <div className="mb-5 flex items-baseline gap-3 border-b border-ink/15 pb-3">
+          <h2 className="font-display text-[28px] font-extrabold uppercase leading-none">{filtered ? 'Search results' : 'Upcoming'}</h2>
+          {!loading && !error && (
+            <span className="text-sm text-ink-soft">
+              {events.length} {events.length === 1 ? 'event' : 'events'}
+            </span>
+          )}
         </div>
 
         {loading ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid gap-6 lg:grid-cols-2">
             {Array.from({ length: 4 }, (_, i) => (
               <CardSkeleton key={i} />
             ))}
@@ -81,13 +93,22 @@ export default function EventsPage() {
           <ErrorState message={error} onRetry={() => load(filters)} />
         ) : events.length === 0 ? (
           <EmptyState
-            icon={filtered ? '🔎' : '🎟️'}
-            title={filtered ? 'No events match your search' : 'No upcoming events yet'}
-            message={filtered ? 'Try a different name, category or date range.' : 'Check back soon, new events are added all the time.'}
-            action={filtered && <button className="btn-ghost" onClick={() => setFilters(EMPTY_FILTERS)}>Clear filters</button>}
+            title={filtered ? 'No events match' : 'Nothing on sale yet'}
+            message={
+              filtered
+                ? 'Try another name, pick a different category, or widen the dates and prices.'
+                : 'New events show up here as soon as they go on sale.'
+            }
+            action={
+              filtered && (
+                <button className="button-line" onClick={clearFilters}>
+                  Clear filters
+                </button>
+              )
+            }
           />
         ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid gap-6 lg:grid-cols-2">
             {events.map((event) => (
               <EventCard key={event.id} event={event} onBook={setSelected} />
             ))}
@@ -95,16 +116,7 @@ export default function EventsPage() {
         )}
       </section>
 
-      {selected && (
-        <BookingModal
-          event={selected}
-          onClose={() => setSelected(null)}
-          onBooked={(booking, count) => {
-            handleBooked(booking, count)
-            setTimeout(() => navigate('/bookings'), 0)
-          }}
-        />
-      )}
+      {selected && <BookingModal event={selected} onClose={() => setSelected(null)} onBooked={handleBooked} />}
     </div>
   )
 }
