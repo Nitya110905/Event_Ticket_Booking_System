@@ -1,7 +1,8 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import SearchFilters, { EMPTY_FILTERS } from './SearchFilters'
+import SearchFilters from './SearchFilters'
+import { EMPTY_FILTERS } from '../utils/filters'
 
 describe('SearchFilters', () => {
   it('searches by name on submit', async () => {

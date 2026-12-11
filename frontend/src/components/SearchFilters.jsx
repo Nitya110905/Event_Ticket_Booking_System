@@ -1,19 +1,6 @@
 import { useState } from 'react'
 import { CATEGORIES } from '../utils/categories'
-
-export const EMPTY_FILTERS = {
-  name: '',
-  venue: '',
-  category: '',
-  date_from: '',
-  date_to: '',
-  min_price: '',
-  max_price: '',
-}
-
-export function hasActiveFilters(filters) {
-  return Object.values(filters).some((value) => value !== '')
-}
+import { EMPTY_FILTERS, hasActiveFilters } from '../utils/filters'
 
 export default function SearchFilters({ onSearch, initial = EMPTY_FILTERS }) {
   const [filters, setFilters] = useState(initial)
