@@ -20,7 +20,7 @@ export default function AddSeatsModal({ event, onSubmit, onClose }) {
     try {
       await onSubmit(Number(seats))
     } catch (err) {
-      setError(getErrorMessage(err, 'Could not add seats'))
+      setError(getErrorMessage(err, 'The seats were not added. Try again.'))
     } finally {
       setSaving(false)
     }
@@ -28,13 +28,13 @@ export default function AddSeatsModal({ event, onSubmit, onClose }) {
 
   return (
     <Modal title="Add seats" onClose={onClose}>
-      <p className="text-sm text-slate-400">
-        <span className="font-semibold text-white">{event.name}</span> currently has {event.seats_available} seats available.
+      <p className="text-[15px] text-ink-soft">
+        <span className="font-semibold text-ink">{event.name}</span> currently has {event.seats_available} seats available.
       </p>
       <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
         <div>
-          <label htmlFor="seats" className="label">Seats to add</label>
-          <input id="seats" className="input" inputMode="numeric" value={seats} onChange={(e) => setSeats(e.target.value)} />
+          <label htmlFor="seats" className="field-label">Seats to add</label>
+          <input id="seats" className="field" inputMode="numeric" value={seats} onChange={(e) => setSeats(e.target.value)} />
         </div>
         <div className="flex gap-2">
           {QUICK_PICKS.map((value) => (
@@ -42,18 +42,18 @@ export default function AddSeatsModal({ event, onSubmit, onClose }) {
               key={value}
               type="button"
               onClick={() => setSeats(String(value))}
-              className="flex-1 rounded-lg border border-ink-600 bg-ink-800/60 py-1.5 text-sm font-semibold text-slate-300 hover:border-violet-400"
+              className="flex-1 rounded-md border border-ink/25 py-1.5 text-sm font-medium hover:border-ink"
             >
               +{value}
             </button>
           ))}
         </div>
-        {error && <p className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{error}</p>}
+        {error && <p className="rounded-md bg-white px-3 py-2 text-sm font-medium text-stamp">{error}</p>}
         <div className="grid grid-cols-2 gap-3 pt-1">
-          <button type="button" className="btn-ghost" onClick={onClose}>
+          <button type="button" className="button-line" onClick={onClose}>
             Cancel
           </button>
-          <button type="submit" className="btn-primary" disabled={saving}>
+          <button type="submit" className="button-ink" disabled={saving}>
             {saving ? 'Adding...' : 'Add seats'}
           </button>
         </div>

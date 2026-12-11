@@ -28,7 +28,7 @@ describe('AdminPage', () => {
   it('lists events with stats', async () => {
     renderWithProviders(<AdminPage />)
     expect(await screen.findByText('Dev Conf')).toBeInTheDocument()
-    expect(screen.getByText('Total events').nextSibling).toHaveTextContent('1')
+    expect(screen.getByTestId('summary')).toHaveTextContent('1 event, 1 on sale, 0 sold out, 120 seats open.')
   })
 
   it('adds seats to an event', async () => {
@@ -39,16 +39,17 @@ describe('AdminPage', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: '+50' }))
     await userEvent.click(within(dialog).getByRole('button', { name: /^add seats$/i }))
     expect(eventsApi.addSeats).toHaveBeenCalledWith(5, 50)
-    expect(await screen.findAllByText('170')).toHaveLength(2)
+    expect(await screen.findByText('170')).toBeInTheDocument()
+    expect(screen.getByTestId('summary')).toHaveTextContent('170 seats open')
   })
 
   it('deletes an event after confirming', async () => {
     eventsApi.deleteEvent.mockResolvedValue()
     renderWithProviders(<AdminPage />)
     await userEvent.click(await screen.findByRole('button', { name: /delete dev conf/i }))
-    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /^delete$/i }))
+    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /^delete event$/i }))
     expect(eventsApi.deleteEvent).toHaveBeenCalledWith(5)
-    expect(await screen.findByText(/no events found/i)).toBeInTheDocument()
+    expect(await screen.findByText(/no events yet/i)).toBeInTheDocument()
   })
 
   it('opens the edit form prefilled', async () => {

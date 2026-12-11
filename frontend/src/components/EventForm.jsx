@@ -54,7 +54,7 @@ export default function EventForm({ event, onSubmit, onCancel }) {
     try {
       await onSubmit(toPayload(values))
     } catch (err) {
-      setError(getErrorMessage(err, 'Could not save the event'))
+      setError(getErrorMessage(err, 'The event was not saved. Check the fields and try again.'))
     } finally {
       setSaving(false)
     }
@@ -64,27 +64,27 @@ export default function EventForm({ event, onSubmit, onCancel }) {
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       <div className="grid gap-4 sm:grid-cols-3">
         <div>
-          <label htmlFor="event_code" className="label">Event code</label>
-          <input id="event_code" name="event_code" className="input font-mono uppercase" placeholder="CON-001" value={values.event_code} onChange={handleChange} />
+          <label htmlFor="event_code" className="field-label">Event code</label>
+          <input id="event_code" name="event_code" className="field uppercase" placeholder="CON-001" value={values.event_code} onChange={handleChange} />
         </div>
         <div className="sm:col-span-2">
-          <label htmlFor="name" className="label">Name</label>
-          <input id="name" name="name" className="input" placeholder="Summer Music Festival" value={values.name} onChange={handleChange} />
+          <label htmlFor="name" className="field-label">Name</label>
+          <input id="name" name="name" className="field" placeholder="Summer Music Festival" value={values.name} onChange={handleChange} />
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="venue" className="label">Venue</label>
-          <input id="venue" name="venue" className="input" placeholder="City Arena, Ahmedabad" value={values.venue} onChange={handleChange} />
+          <label htmlFor="venue" className="field-label">Venue</label>
+          <input id="venue" name="venue" className="field" placeholder="City Arena, Ahmedabad" value={values.venue} onChange={handleChange} />
         </div>
         <div>
-          <label htmlFor="category" className="label">Category</label>
-          <select id="category" name="category" className="input" value={values.category} onChange={handleChange}>
+          <label htmlFor="category" className="field-label">Category</label>
+          <select id="category" name="category" className="field" value={values.category} onChange={handleChange}>
             <option value="">Choose a category</option>
             {CATEGORIES.map((category) => (
               <option key={category.value} value={category.value}>
-                {category.emoji} {category.label}
+                {category.label}
               </option>
             ))}
           </select>
@@ -93,26 +93,26 @@ export default function EventForm({ event, onSubmit, onCancel }) {
 
       <div className="grid gap-4 sm:grid-cols-3">
         <div>
-          <label htmlFor="date_time" className="label">Date & time</label>
-          <input id="date_time" name="date_time" type="datetime-local" className="input [color-scheme:dark]" value={values.date_time} onChange={handleChange} />
+          <label htmlFor="date_time" className="field-label">Date & time</label>
+          <input id="date_time" name="date_time" type="datetime-local" className="field" value={values.date_time} onChange={handleChange} />
         </div>
         <div>
-          <label htmlFor="ticket_price" className="label">Ticket price (₹)</label>
-          <input id="ticket_price" name="ticket_price" type="number" min="0" step="0.01" className="input" value={values.ticket_price} onChange={handleChange} />
+          <label htmlFor="ticket_price" className="field-label">Ticket price (₹)</label>
+          <input id="ticket_price" name="ticket_price" type="number" min="0" step="0.01" className="field" value={values.ticket_price} onChange={handleChange} />
         </div>
         <div>
-          <label htmlFor="seats_available" className="label">Seats</label>
-          <input id="seats_available" name="seats_available" type="number" min="0" className="input" value={values.seats_available} onChange={handleChange} />
+          <label htmlFor="seats_available" className="field-label">Seats</label>
+          <input id="seats_available" name="seats_available" type="number" min="0" className="field" value={values.seats_available} onChange={handleChange} />
         </div>
       </div>
 
-      {error && <p className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{error}</p>}
+      {error && <p className="rounded-md bg-white px-3 py-2 text-sm font-medium text-stamp">{error}</p>}
 
       <div className="flex justify-end gap-3 pt-2">
-        <button type="button" className="btn-ghost" onClick={onCancel}>
+        <button type="button" className="button-line" onClick={onCancel}>
           Cancel
         </button>
-        <button type="submit" className="btn-primary" disabled={saving}>
+        <button type="submit" className="button-ink" disabled={saving}>
           {saving ? 'Saving...' : editing ? 'Save changes' : 'Create event'}
         </button>
       </div>

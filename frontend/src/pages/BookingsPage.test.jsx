@@ -49,7 +49,7 @@ describe('BookingsPage', () => {
     expect(await screen.findByText('Jazz Evening')).toBeInTheDocument()
     expect(screen.getByText('Tech Summit')).toBeInTheDocument()
     expect(screen.getByText('Derby Day')).toBeInTheDocument()
-    expect(screen.getByText('₹998.00')).toBeInTheDocument()
+    expect(screen.getByText('₹998')).toBeInTheDocument()
   })
 
   it('only offers cancel on bookings that can still be cancelled', async () => {

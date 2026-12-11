@@ -8,21 +8,12 @@ import { addSeats, createEvent, deleteEvent, fetchEvents, updateEvent } from '..
 import { useToast } from '../context/ToastContext'
 import { getCategory } from '../utils/categories'
 import { hasStarted, isSoldOut } from '../utils/events'
-import { formatDate, formatPrice, formatTime, getErrorMessage } from '../utils/format'
+import { formatAmount, formatShortDate, formatTime, getErrorMessage } from '../utils/format'
 
-function Stat({ label, value, accent }) {
-  return (
-    <div className="card p-5">
-      <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</div>
-      <div className={`mt-2 text-3xl font-extrabold ${accent}`}>{value}</div>
-    </div>
-  )
-}
-
-function EventStatus({ event }) {
-  if (hasStarted(event)) return <span className="text-xs font-semibold text-slate-400">Started</span>
-  if (isSoldOut(event)) return <span className="text-xs font-semibold text-rose-300">Sold out</span>
-  return <span className="text-xs font-semibold text-emerald-300">On sale</span>
+function statusOf(event) {
+  if (hasStarted(event)) return { label: 'Started', tone: 'text-ink-faint' }
+  if (isSoldOut(event)) return { label: 'Sold out', tone: 'text-stamp' }
+  return { label: 'On sale', tone: 'text-ink' }
 }
 
 export default function AdminPage() {
@@ -42,7 +33,7 @@ export default function AdminPage() {
     try {
       setEvents(await fetchEvents())
     } catch (err) {
-      setError(getErrorMessage(err, 'Could not load events'))
+      setError(getErrorMessage(err, 'The events list could not be loaded.'))
     } finally {
       setLoading(false)
     }
@@ -64,19 +55,20 @@ export default function AdminPage() {
 
   const visible = useMemo(() => {
     const term = query.trim().toLowerCase()
-    if (!term) return events
-    return events.filter((e) => [e.name, e.event_code, e.venue].some((field) => field?.toLowerCase().includes(term)))
+    const sorted = [...events].sort((a, b) => new Date(a.date_time) - new Date(b.date_time))
+    if (!term) return sorted
+    return sorted.filter((e) => [e.name, e.event_code, e.venue].some((field) => field?.toLowerCase().includes(term)))
   }, [events, query])
 
   const handleSave = async (payload) => {
     if (editing === 'new') {
       const created = await createEvent(payload)
       setEvents((current) => [...current, created])
-      toast.success(`${created.name} created`)
+      toast.success(`Event created: ${created.name}`)
     } else {
       const updated = await updateEvent(editing.id, payload)
       setEvents((current) => current.map((e) => (e.id === updated.id ? updated : e)))
-      toast.success(`${updated.name} updated`)
+      toast.success(`Changes saved to ${updated.name}`)
     }
     setEditing(null)
   }
@@ -97,112 +89,117 @@ export default function AdminPage() {
     try {
       await deleteEvent(deleteTarget.id)
       setEvents((current) => current.filter((e) => e.id !== deleteTarget.id))
-      toast.success(`${deleteTarget.name} deleted`)
+      toast.success(`Event deleted: ${deleteTarget.name}`)
       setDeleteTarget(null)
     } catch (err) {
-      toast.error(getErrorMessage(err, 'Could not delete the event'))
+      toast.error(getErrorMessage(err, 'The event was not deleted. Try again.'))
     } finally {
       setDeleting(false)
     }
   }
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <header className="mb-8 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-extrabold">Manage events</h1>
-          <p className="mt-1 text-slate-400">Create, update and keep an eye on every event.</p>
+          <h1 className="font-display text-[56px] font-black uppercase leading-[0.85] sm:text-[80px]">Manage events</h1>
+          {!loading && !error && (
+            <p className="mt-4 text-lg text-ink-soft" data-testid="summary">
+              {stats.total} {stats.total === 1 ? 'event' : 'events'}, {stats.onSale} on sale, {stats.soldOut} sold out,{' '}
+              {stats.seats.toLocaleString('en-IN')} seats open.
+            </p>
+          )}
         </div>
-        <button className="btn-primary" onClick={() => setEditing('new')}>
-          ＋ New event
+        <button className="button-ink shrink-0" onClick={() => setEditing('new')}>
+          Create event
         </button>
+      </header>
+
+      <div className="mb-4 flex items-center justify-between gap-4">
+        <input
+          type="search"
+          className="field max-w-sm"
+          placeholder="Filter by name, code or venue"
+          aria-label="Filter events"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
       </div>
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat label="Total events" value={stats.total} accent="text-white" />
-        <Stat label="On sale" value={stats.onSale} accent="text-emerald-300" />
-        <Stat label="Sold out" value={stats.soldOut} accent="text-rose-300" />
-        <Stat label="Seats open" value={stats.seats.toLocaleString('en-IN')} accent="text-violet-300" />
-      </div>
-
-      <div className="card overflow-hidden">
-        <div className="flex flex-col gap-3 border-b border-ink-700 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="font-bold">All events</h2>
-          <input
-            className="input sm:max-w-xs"
-            placeholder="Filter by name, code or venue"
-            aria-label="Filter events"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
+      {loading ? (
+        <div className="space-y-2">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="h-14 animate-pulse rounded-md bg-paper-deep" />
+          ))}
         </div>
-
-        {loading ? (
-          <div className="space-y-3 p-4">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="h-14 animate-pulse rounded-xl bg-ink-800" />
-            ))}
-          </div>
-        ) : error ? (
-          <div className="p-4">
-            <ErrorState message={error} onRetry={load} />
-          </div>
-        ) : visible.length === 0 ? (
-          <div className="p-4">
-            <EmptyState icon="🗓️" title="No events found" message="Create your first event to get started." />
-          </div>
-        ) : (
-          <ul className="divide-y divide-ink-700">
-            {visible.map((event) => {
-              const category = getCategory(event.category)
-              return (
-                <li key={event.id} className="flex flex-col gap-4 p-4 lg:flex-row lg:items-center">
-                  <div className="flex flex-1 items-center gap-4">
-                    <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-gradient-to-br text-xl ${category.gradient}`}>
-                      {category.emoji}
-                    </span>
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="truncate font-semibold text-white">{event.name}</span>
-                        <span className="rounded bg-ink-700 px-1.5 py-0.5 font-mono text-[11px] text-slate-300">{event.event_code}</span>
+      ) : error ? (
+        <ErrorState message={error} onRetry={load} />
+      ) : visible.length === 0 ? (
+        <EmptyState
+          title={query ? 'No events found' : 'No events yet'}
+          message={query ? 'No event matches that name, code or venue.' : 'Create the first event to put it on sale.'}
+        />
+      ) : (
+        <div className="overflow-x-auto rounded-lg border border-ink/15 bg-white/60">
+          <table className="w-full min-w-[820px] text-left text-[15px]">
+            <thead className="border-b border-ink/15 text-sm text-ink-soft">
+              <tr>
+                <th className="px-4 py-3 font-medium">Event</th>
+                <th className="px-4 py-3 font-medium">When</th>
+                <th className="px-4 py-3 font-medium">Venue</th>
+                <th className="px-4 py-3 text-right font-medium">Price</th>
+                <th className="px-4 py-3 text-right font-medium">Seats</th>
+                <th className="px-4 py-3 font-medium">Status</th>
+                <th className="px-4 py-3">
+                  <span className="sr-only">Actions</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-ink/10">
+              {visible.map((event) => {
+                const category = getCategory(event.category)
+                const status = statusOf(event)
+                return (
+                  <tr key={event.id} className="align-middle">
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        <span className={`h-8 w-1.5 shrink-0 rounded-full ${category.stock}`} title={category.label} />
+                        <div>
+                          <div className="font-semibold">{event.name}</div>
+                          <div className="text-sm text-ink-soft">
+                            {category.label}, {event.event_code}
+                          </div>
+                        </div>
                       </div>
-                      <div className="mt-0.5 text-sm text-slate-400">
-                        {event.venue} · {formatDate(event.date_time)}, {formatTime(event.date_time)}
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3">
+                      {formatShortDate(event.date_time)}
+                      <div className="text-sm text-ink-soft">{formatTime(event.date_time)}</div>
+                    </td>
+                    <td className="px-4 py-3">{event.venue}</td>
+                    <td className="px-4 py-3 text-right tabular-nums">{formatAmount(event.ticket_price)}</td>
+                    <td className="px-4 py-3 text-right tabular-nums">{Number(event.seats_available).toLocaleString('en-IN')}</td>
+                    <td className={`whitespace-nowrap px-4 py-3 text-sm font-medium ${status.tone}`}>{status.label}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex justify-end gap-1 whitespace-nowrap">
+                        <button className="rounded-md px-2.5 py-1.5 text-sm font-medium hover:bg-paper-deep" onClick={() => setEditing(event)} aria-label={`Edit ${event.name}`}>
+                          Edit
+                        </button>
+                        <button className="rounded-md px-2.5 py-1.5 text-sm font-medium hover:bg-paper-deep" onClick={() => setSeatTarget(event)} aria-label={`Add seats to ${event.name}`}>
+                          Add seats
+                        </button>
+                        <button className="rounded-md px-2.5 py-1.5 text-sm font-medium text-stamp hover:bg-stamp hover:text-white" onClick={() => setDeleteTarget(event)} aria-label={`Delete ${event.name}`}>
+                          Delete
+                        </button>
                       </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-6 text-sm">
-                    <div>
-                      <div className="text-slate-500">Price</div>
-                      <div className="font-semibold">{formatPrice(event.ticket_price)}</div>
-                    </div>
-                    <div>
-                      <div className="text-slate-500">Seats</div>
-                      <div className="font-semibold">{event.seats_available}</div>
-                    </div>
-                    <div className="w-16">
-                      <EventStatus event={event} />
-                    </div>
-                  </div>
-
-                  <div className="flex gap-2">
-                    <button className="btn-ghost px-3 py-2 text-xs" onClick={() => setEditing(event)} aria-label={`Edit ${event.name}`}>
-                      Edit
-                    </button>
-                    <button className="btn-ghost px-3 py-2 text-xs" onClick={() => setSeatTarget(event)} aria-label={`Add seats to ${event.name}`}>
-                      + Seats
-                    </button>
-                    <button className="btn-danger px-3 py-2 text-xs" onClick={() => setDeleteTarget(event)} aria-label={`Delete ${event.name}`}>
-                      Delete
-                    </button>
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
-        )}
-      </div>
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       {editing && (
         <Modal title={editing === 'new' ? 'Create event' : 'Edit event'} onClose={() => setEditing(null)} size="max-w-2xl">
@@ -215,8 +212,8 @@ export default function AdminPage() {
       {deleteTarget && (
         <ConfirmDialog
           title="Delete event?"
-          message={`${deleteTarget.name} (${deleteTarget.event_code}) will be removed permanently.`}
-          confirmLabel="Delete"
+          message={`${deleteTarget.name} (${deleteTarget.event_code}) will be removed and can no longer be booked. You can't undo this.`}
+          confirmLabel="Delete event"
           danger
           busy={deleting}
           onConfirm={handleDelete}
