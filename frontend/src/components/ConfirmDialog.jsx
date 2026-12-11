@@ -1,15 +1,15 @@
 import Modal from './Modal'
 
-export default function ConfirmDialog({ title, message, confirmLabel = 'Confirm', danger = false, busy = false, onConfirm, onClose }) {
+export default function ConfirmDialog({ title, message, confirmLabel = 'Confirm', cancelLabel = 'Keep it', danger = false, busy = false, onConfirm, onClose }) {
   return (
     <Modal title={title} onClose={onClose}>
-      <p className="text-sm text-slate-300">{message}</p>
-      <div className="mt-6 grid grid-cols-2 gap-3">
-        <button className="btn-ghost" onClick={onClose} disabled={busy}>
-          Go back
+      <p className="text-[15px] text-ink-soft">{message}</p>
+      <div className="mt-7 flex justify-end gap-3">
+        <button className="button-line" onClick={onClose} disabled={busy}>
+          {cancelLabel}
         </button>
-        <button className={danger ? 'btn-danger' : 'btn-primary'} onClick={onConfirm} disabled={busy}>
-          {busy ? 'Please wait...' : confirmLabel}
+        <button className={danger ? 'button-stamp' : 'button-ink'} onClick={onConfirm} disabled={busy}>
+          {busy ? 'Working on it...' : confirmLabel}
         </button>
       </div>
     </Modal>

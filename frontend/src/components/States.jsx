@@ -1,23 +1,21 @@
 export function CardSkeleton() {
   return (
-    <div className="card animate-pulse overflow-hidden">
-      <div className="h-32 bg-ink-800" />
-      <div className="space-y-3 p-5">
-        <div className="h-5 w-3/4 rounded bg-ink-800" />
-        <div className="h-4 w-1/2 rounded bg-ink-800" />
-        <div className="h-4 w-2/3 rounded bg-ink-800" />
-        <div className="h-10 rounded-xl bg-ink-800" />
+    <div className="flex h-56 animate-pulse rounded-lg bg-paper-deep" aria-hidden="true">
+      <div className="flex-1 space-y-3 p-5">
+        <div className="h-4 w-1/3 rounded bg-ink/10" />
+        <div className="h-8 w-3/4 rounded bg-ink/10" />
+        <div className="h-4 w-1/2 rounded bg-ink/10" />
       </div>
+      <div className="w-36 border-l-2 border-dashed border-ink/10" />
     </div>
   )
 }
 
-export function EmptyState({ icon = '🎟️', title, message, action }) {
+export function EmptyState({ title, message, action }) {
   return (
-    <div className="card flex flex-col items-center px-6 py-16 text-center">
-      <div className="text-5xl">{icon}</div>
-      <h3 className="mt-4 text-lg font-bold">{title}</h3>
-      {message && <p className="mt-1 max-w-sm text-sm text-slate-400">{message}</p>}
+    <div className="rounded-lg border-2 border-dashed border-ink/20 px-6 py-14">
+      <h3 className="font-display text-[28px] font-extrabold uppercase leading-none">{title}</h3>
+      {message && <p className="mt-3 max-w-md text-[15px] text-ink-soft">{message}</p>}
       {action && <div className="mt-6">{action}</div>}
     </div>
   )
@@ -26,10 +24,15 @@ export function EmptyState({ icon = '🎟️', title, message, action }) {
 export function ErrorState({ message, onRetry }) {
   return (
     <EmptyState
-      icon="⚠️"
-      title="Something went wrong"
+      title="This page didn't load"
       message={message}
-      action={onRetry && <button className="btn-ghost" onClick={onRetry}>Try again</button>}
+      action={
+        onRetry && (
+          <button className="button-line" onClick={onRetry}>
+            Try again
+          </button>
+        )
+      }
     />
   )
 }

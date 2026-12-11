@@ -8,21 +8,21 @@ describe('Navbar', () => {
   it('shows login and sign up for guests', () => {
     renderWithProviders(<Navbar />)
     expect(screen.getAllByRole('link', { name: /log in/i }).length).toBeGreaterThan(0)
-    expect(screen.queryByText('My Bookings')).not.toBeInTheDocument()
+    expect(screen.queryByText('My bookings')).not.toBeInTheDocument()
   })
 
   it('shows the manage link only for admins', () => {
     loginAs({ username: 'boss', is_admin: true })
     renderWithProviders(<Navbar />)
-    expect(screen.getByText('Manage')).toBeInTheDocument()
+    expect(screen.getByText('Manage events')).toBeInTheDocument()
     expect(screen.getByText('Admin')).toBeInTheDocument()
   })
 
   it('hides the manage link from regular users', () => {
     loginAs({ username: 'sam' })
     renderWithProviders(<Navbar />)
-    expect(screen.getByText('My Bookings')).toBeInTheDocument()
-    expect(screen.queryByText('Manage')).not.toBeInTheDocument()
+    expect(screen.getByText('My bookings')).toBeInTheDocument()
+    expect(screen.queryByText('Manage events')).not.toBeInTheDocument()
   })
 
   it('logs out', async () => {

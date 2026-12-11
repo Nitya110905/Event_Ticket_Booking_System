@@ -1,49 +1,112 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --color-ink-950: #07060f;
-  --color-ink-900: #0e0c1d;
-  --color-ink-800: #17142d;
-  --color-ink-700: #241f42;
-  --color-ink-600: #352e5c;
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Big Shoulders Display", "Arial Narrow", sans-serif;
+
+  --color-paper: #eceef1;
+  --color-paper-deep: #dfe2e8;
+  --color-ink: #1c2147;
+  --color-ink-soft: #4a4f73;
+  --color-ink-faint: #8a8ea8;
+  --color-stamp: #c8323c;
+
+  --color-stock-pink: #f4a6bd;
+  --color-stock-blue: #9fc8ea;
+  --color-stock-green: #a9d8a6;
+  --color-stock-yellow: #f3d46a;
+  --color-stock-grey: #c9ccd6;
 }
 
 @layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
-    @apply bg-ink-950 text-slate-100 antialiased;
-    background-image:
-      radial-gradient(60rem 30rem at 10% -10%, rgb(139 92 246 / 0.18), transparent),
-      radial-gradient(50rem 30rem at 110% 10%, rgb(236 72 153 / 0.12), transparent);
-    background-attachment: fixed;
-    min-height: 100vh;
+    @apply bg-paper font-sans text-ink antialiased;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
-@utility input {
-  @apply w-full rounded-xl border border-ink-600 bg-ink-900/80 px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 outline-none transition focus:border-violet-400 focus:ring-2 focus:ring-violet-500/30;
+@utility font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.01em;
 }
 
-@utility label {
-  @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-400;
+@utility field {
+  @apply w-full rounded-md border border-ink/25 bg-white px-3 py-2.5 text-[15px] text-ink placeholder:text-ink-faint transition-colors focus:border-ink focus:outline-none focus-visible:outline-none focus:ring-2 focus:ring-ink/15;
 }
 
-@utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+@utility field-label {
+  @apply mb-1.5 block text-sm font-medium text-ink-soft;
 }
 
-@utility btn-primary {
-  @apply btn bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white shadow-lg shadow-violet-900/40 hover:brightness-110;
+@utility button {
+  @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-[15px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-45;
 }
 
-@utility btn-ghost {
-  @apply btn border border-ink-600 bg-ink-800/60 text-slate-200 hover:bg-ink-700;
+@utility button-ink {
+  @apply button bg-ink text-paper hover:bg-ink-soft;
 }
 
-@utility btn-danger {
-  @apply btn border border-rose-500/40 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20;
+@utility button-line {
+  @apply button border border-ink/30 bg-transparent text-ink hover:border-ink hover:bg-white/60;
 }
 
-@utility card {
-  @apply rounded-2xl border border-ink-700 bg-ink-900/70 backdrop-blur;
+@utility button-stamp {
+  @apply button border border-stamp/50 bg-transparent text-stamp hover:bg-stamp hover:text-white;
+}
+
+@utility perforation {
+  background-image: linear-gradient(to bottom, var(--color-ink) 50%, transparent 50%);
+  background-size: 2px 8px;
+  background-repeat: repeat-y;
+  opacity: 0.35;
+}
+
+@keyframes tear-off {
+  0% {
+    transform: translate(0, 0) rotate(0);
+  }
+  60% {
+    transform: translate(4px, -4px) rotate(4deg);
+  }
+  100% {
+    transform: translate(8px, 2px) rotate(6deg);
+  }
+}
+
+@keyframes stamp-in {
+  0% {
+    opacity: 0;
+    transform: scale(1.6) rotate(-14deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-8deg);
+  }
+}
+
+@utility animate-tear {
+  animation: tear-off 520ms cubic-bezier(0.3, 0.7, 0.4, 1) 120ms both;
+}
+
+@utility animate-stamp {
+  animation: stamp-in 260ms cubic-bezier(0.2, 0.9, 0.3, 1.2) 560ms both;
 }

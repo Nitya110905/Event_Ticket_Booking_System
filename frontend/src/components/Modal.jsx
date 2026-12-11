@@ -1,10 +1,13 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 
 export default function Modal({ title, onClose, children, size = 'max-w-md' }) {
+  const panel = useRef(null)
+
   useEffect(() => {
     const handleKey = (e) => e.key === 'Escape' && onClose()
     document.addEventListener('keydown', handleKey)
     document.body.style.overflow = 'hidden'
+    panel.current?.focus()
     return () => {
       document.removeEventListener('keydown', handleKey)
       document.body.style.overflow = ''
@@ -12,13 +15,19 @@ export default function Modal({ title, onClose, children, size = 'max-w-md' }) {
   }, [onClose])
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={title}>
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
-      <div className={`card relative max-h-[92vh] w-full ${size} overflow-y-auto rounded-b-none p-6 shadow-2xl sm:rounded-2xl`}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={title}>
+      <div className="absolute inset-0 bg-ink/45" onClick={onClose} />
+      <div
+        ref={panel}
+        tabIndex={-1}
+        className={`relative max-h-[92vh] w-full ${size} overflow-y-auto rounded-t-xl bg-paper p-6 shadow-[0_24px_60px_-20px_rgb(28_33_71/0.5)] focus:outline-none sm:rounded-xl sm:p-7`}
+      >
         <div className="mb-5 flex items-start justify-between gap-4">
-          <h2 className="text-xl font-bold">{title}</h2>
-          <button onClick={onClose} className="rounded-lg p-1 text-slate-400 hover:bg-ink-700 hover:text-white" aria-label="Close">
-            ✕
+          <h2 className="font-display text-[30px] font-extrabold uppercase leading-none">{title}</h2>
+          <button onClick={onClose} className="-mr-2 -mt-1 rounded-md p-2 text-ink-soft hover:text-ink" aria-label="Close">
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
           </button>
         </div>
         {children}
