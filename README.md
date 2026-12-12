@@ -190,7 +190,7 @@ On top of the unit tests, the full flow was run in a real browser against the Dj
 - Ran end-to-end checks in a headless browser against the real API and database
 - Debugged tooling issues, for example jsdom and jest-dom version mismatches with Node 20 and a Windows timestamp quirk in a test
 
-The main prompts are in [prompts/prompts.md](prompts/prompts.md): one for each commit marked "Built by Claude", plus five for testing after the build.
+[prompts/prompts.md](prompts/prompts.md) has a prompt describing each commit co-authored with Claude, plus five for testing after the build.
 
 **Reflection**
 
