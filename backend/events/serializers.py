@@ -9,6 +9,10 @@ from .models import Event
 CODE_PATTERN = re.compile(r"^[A-Z0-9][A-Z0-9-]{0,31}$")
 
 
+def same_minute(first, second):
+    return first.replace(second=0, microsecond=0) == second.replace(second=0, microsecond=0)
+
+
 class EventSerializer(serializers.ModelSerializer):
     event_code = serializers.CharField(source="code", max_length=32)
     date_time = serializers.DateTimeField(source="starts_at")
@@ -45,8 +49,9 @@ class EventSerializer(serializers.ModelSerializer):
         return code
 
     def validate_date_time(self, value):
-        changed = self.instance is None or value != self.instance.starts_at
-        if changed and value <= timezone.now():
+        if self.instance is not None and same_minute(value, self.instance.starts_at):
+            return self.instance.starts_at
+        if value <= timezone.now():
             raise serializers.ValidationError("The event date must be in the future.")
         return value
 
