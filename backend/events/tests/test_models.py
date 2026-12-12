@@ -58,7 +58,9 @@ def test_events_are_ordered_by_start_time(make_event):
 
 def test_records_created_and_updated_times(make_event):
     event = make_event()
-    first_update = event.updated_at
+    first_update = timezone.now() - timedelta(days=1)
+    Event.objects.filter(pk=event.pk).update(updated_at=first_update)
+    event.refresh_from_db()
     event.name = "Renamed"
     event.save()
     assert event.created_at is not None
