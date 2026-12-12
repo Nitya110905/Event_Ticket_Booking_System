@@ -76,3 +76,22 @@ describe('BookingsPage', () => {
     expect(await screen.findByText(/no bookings yet/i)).toBeInTheDocument()
   })
 })
+
+describe('BookingsPage summary', () => {
+  beforeEach(() => {
+    vi.resetAllMocks()
+    loginAs()
+  })
+
+  it('adds up confirmed bookings only', async () => {
+    bookingsApi.fetchMyBookings.mockResolvedValue(bookings)
+    renderWithProviders(<BookingsPage />)
+    expect(await screen.findByText('6 tickets held, ₹1,798 in total.')).toBeInTheDocument()
+  })
+
+  it('says so when nothing is held', async () => {
+    bookingsApi.fetchMyBookings.mockResolvedValue([bookings[1]])
+    renderWithProviders(<BookingsPage />)
+    expect(await screen.findByText(/no tickets held right now/i)).toBeInTheDocument()
+  })
+})

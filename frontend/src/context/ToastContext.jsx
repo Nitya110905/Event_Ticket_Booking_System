@@ -8,6 +8,8 @@ const styles = {
   info: 'bg-ink text-paper',
 }
 
+const MAX_VISIBLE = 3
+
 let nextId = 1
 
 export function ToastProvider({ children }) {
@@ -20,7 +22,7 @@ export function ToastProvider({ children }) {
   const notify = useCallback(
     (message, type = 'info') => {
       const id = nextId++
-      setToasts((current) => [...current, { id, message, type }])
+      setToasts((current) => [...current, { id, message, type }].slice(-MAX_VISIBLE))
       setTimeout(() => dismiss(id), 4000)
     },
     [dismiss],

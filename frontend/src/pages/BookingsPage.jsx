@@ -134,7 +134,9 @@ export default function BookingsPage() {
         <h1 className="font-display text-[56px] font-black uppercase leading-[0.85] sm:text-[80px]">My bookings</h1>
         {!loading && bookings.length > 0 && (
           <p className="mt-4 text-lg text-ink-soft">
-            {plural(summary.tickets, 'ticket')} held, {formatAmount(summary.spent)} in total.
+            {summary.tickets > 0
+              ? `${plural(summary.tickets, 'ticket')} held, ${formatAmount(summary.spent)} in total.`
+              : 'No tickets held right now. Cancelled bookings stay listed below.'}
           </p>
         )}
       </header>
