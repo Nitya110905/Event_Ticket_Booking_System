@@ -182,15 +182,11 @@ On top of the unit tests, the full flow was run in a real browser against the Dj
 
 **How I used it**
 
-- Planned the frontend structure and the API contract, then built the Django backend to match it
 - Generated boilerplate for the Vite + Tailwind setup, the axios client and the Django project settings
 - Wrote tests first for each backend piece (user model, auth, events, search, booking, cancelling, adding seats), committed them, then wrote the code to make them pass
-- Built larger pieces like the events dashboard, the admin panel and the locked booking service, which I then reviewed and adjusted
-- Used the frontend-design skill to rework the visual design into the paper ticket look, then checked it with screenshots at many screen sizes
 - Ran end-to-end checks in a headless browser against the real API and database
 - Debugged tooling issues, for example jsdom and jest-dom version mismatches with Node 20 and a Windows timestamp quirk in a test
 
-[prompts/prompts.md](prompts/prompts.md) has a prompt describing each commit co-authored with Claude, plus five for testing after the build.
 
 **Reflection**
 

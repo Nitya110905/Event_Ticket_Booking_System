@@ -1,76 +1,90 @@
 # Prompts
 
-Prompts given to Claude Code while building Front Row. The first five match the commits marked "Built by Claude". The last five are for testing once the project was finished.
+Prompts for the main features of Front Row, written to describe the work in each commit co-authored with Claude. They are not an export of the chat sessions. The last five are prompts for testing after the build.
 
 ## Feature prompts
 
 ### 1. Events dashboard with search and filters
 
-Commit: `693eb75` Add events dashboard with search and filters
+Commit: `221c9ac` Add events dashboard with search and filters
 
 ```
-Build the main events page for the React + Vite frontend. It should load all upcoming
-events from GET /api/events and show them as cards with name, venue, category, date,
-time, ticket price and seats left. Add a filter bar that searches by name and venue,
-has category chips that can be clicked on and off, and filters by a date range and a
-price range. Call GET /api/events/search with only the filled-in fields, and go back
-to the full list when every filter is cleared. Show loading skeletons, an empty state
-and an error state with a retry button, and add an App route for it behind login.
-Write the SearchFilters tests first, then make them pass.
+Let's build the events dashboard next. Load upcoming events from GET /api/events and show
+each one as a card: name, venue, category, date and time, price and seats left.
+Above the list, add a SearchFilters component with name and venue inputs, category chips
+that toggle on and off, a from/to date range and a min/max price range.
+Only call /api/events/search when at least one filter is set, send just the filled-in
+fields, and go back to the full list when everything is cleared.
+Put the loading skeleton, empty state and error state with a retry button in a shared
+States.jsx, and add the route behind ProtectedRoute.
+Add tests for SearchFilters covering the chip toggle and what gets sent to search.
 ```
 
-### 2. Admin panel to manage events and seats
+### 2. Admin panel for events and seats
 
-Commit: `09dc1ee` Add admin panel to manage events and seats
-
-```
-Add an /admin page that only admins can open. It should list every event in a table
-with code, name, date, price and seats, and let the admin create, edit and delete
-events, reusing the existing EventForm inside a dialog. If the server rejects a save,
-for example because of a duplicate event code, show its message. Add an "Add seats" dialog that posts to
-/api/events/:id/add-seats and updates the row in place. Ask for confirmation before
-deleting. Write the AdminPage tests first.
-```
-
-### 3. Redesign events as printed paper tickets
-
-Commit: `95286d3` Redesign events as printed paper tickets
+Commit: `fb6da33` Add admin panel to manage events and seats
 
 ```
-Use the frontend-design skill to give the events page a real identity instead of a
-generic card grid. Make each event look like a printed paper ticket: coloured ticket
-stock per category, a perforated stub on the right with the price and seats left,
-condensed display type for event names and a warm paper background. Restyle the
-search filters to match. Keep everything accessible and responsive down to 360px wide,
-add small helpers for short dates and seat labels with tests, and update the existing
-tests so they still pass.
+Now the admin side. Add an /admin route that only users with is_admin can reach.
+List every event in a table with code, name, date, price and seats left, plus Edit,
+Add seats and Delete actions on each row.
+Reuse the existing EventForm in a modal for both create and edit, and if the API
+rejects a save, like a duplicate event code, show its message in the form, not a
+generic error.
+Add an AddSeatsModal that posts { seats } to /api/events/:id/add-seats and updates
+that row in place, no full refetch. Delete goes through a confirm dialog first.
+Cover create, edit, delete and add seats in AdminPage.test.jsx with the API mocked.
 ```
 
-### 4. Fix sign up overflow and match it to login
+### 3. Paper ticket redesign
 
-Commit: `400e859` Fix sign up overflow and match it to login
-
-```
-The sign up page overflows the window and scrolls, while the login page fits. Make
-sign up use the same AuthShell layout as login so both fit on screen at every common
-size from 1920x1080 down to a 360px phone, without a scrollbar. Shorten the sign up
-form where it helps. Also, in the navbar the Sign up link is highlighted and Log in
-is not. Style both links the same way and only highlight the one for the current page.
-```
-
-### 5. Booking model and safe ticket booking
-
-Commit: `da7a16c` Add booking model and safe ticket booking
+Commit: `01b8068` Redesign events as printed paper tickets
 
 ```
-In the Django backend, add a bookings app with a Booking model (user, event, tickets,
-total price in paise, status confirmed or cancelled, booked_at, cancelled_at) using
-the bookings table from the schema. Add POST /api/events/:id/book. Booking has to be
-safe when two people try to book the last seats at the same time, so lock the event row
-inside a transaction with select_for_update and check the seats again after locking.
-Refuse events that have started, sold-out events and requests for more seats than are
-left, with clear messages. Copy the price onto the booking. The tests for this are
-already written and failing. Make them pass without changing them.
+The events page works but looks like every other card grid. Use the frontend-design
+skill and give it a real identity: each event should look like a printed paper ticket.
+Give each category its own ticket colour, add a perforated tear-off stub on the right
+showing the price and seats left, use a condensed display font for event names and
+put it all on a warm paper background.
+Make a small Perforation component for the tear line, and restyle SearchFilters so it
+matches.
+It has to stay responsive down to 360px and keep proper contrast. Add helpers for
+short dates and seat labels, with tests, and update the existing tests rather than
+deleting them.
+```
+
+### 4. Sign up layout fix
+
+Commit: `71b8832` Fix sign up overflow and match it to login
+
+```
+Sign up overflows the window and gets a scrollbar, but login fits fine. Move sign up
+onto the same AuthShell layout as login so both fit without scrolling, from 1920x1080
+down to a 360px phone.
+Tighten the sign up form where you need to. Smaller spacing is fine, but don't
+remove any fields.
+Also, in the navbar Sign up is styled as a filled button and Log in as plain text.
+Make them the same kind of link and only highlight the one for the page you're on.
+Check it with screenshots at a few sizes before you commit.
+```
+
+### 5. Booking model and safe booking
+
+Commit: `db367b5` Add booking model and safe ticket booking
+
+```
+The booking tests in bookings/tests/test_book_api.py are committed and failing. Make
+them pass without changing them.
+Add a Booking model on the bookings table: user, event, tickets, total price in paise,
+status (confirmed/cancelled), booked_at and cancelled_at, with a check that tickets is
+at least 1.
+Put the logic in bookings/services.py, not the view. Run it inside transaction.atomic,
+lock the event row with select_for_update and check the seats again after the lock, so
+two people can't both get the last seats.
+Refuse events that have started, sold out events and requests for more than what's
+left, each with a clear message. Copy the price onto the booking so later price
+changes don't affect it.
+Then wire up POST /api/events/:id/book.
 ```
 
 ## Testing prompts after the build
