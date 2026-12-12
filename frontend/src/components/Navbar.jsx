@@ -48,8 +48,8 @@ export default function Navbar() {
         <div className="hidden items-center gap-6 md:flex">
           {isAuthenticated ? (
             <>
-              <span className="flex items-center gap-2 text-[15px]">
-                {user.username}
+              <span className="flex min-w-0 items-center gap-2 text-[15px]">
+                <span className="max-w-[14rem] truncate" title={user.email}>{user.email}</span>
                 {isAdmin && <span className="rounded border border-ink/30 px-1.5 text-xs font-medium text-ink-soft">Admin</span>}
               </span>
               <button onClick={handleLogout} className="text-[15px] font-medium text-ink-soft underline-offset-4 hover:text-ink hover:underline">
@@ -85,7 +85,7 @@ export default function Navbar() {
           {links}
           {isAuthenticated ? (
             <button onClick={handleLogout} className="button-line mt-2">
-              Log out of {user.username}
+              Log out of {user.email}
             </button>
           ) : (
             <div className="mt-1 grid grid-cols-2 gap-3">

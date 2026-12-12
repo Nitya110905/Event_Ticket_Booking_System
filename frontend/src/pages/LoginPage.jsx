@@ -10,7 +10,7 @@ export default function LoginPage() {
   const toast = useToast()
   const navigate = useNavigate()
   const location = useLocation()
-  const [form, setForm] = useState({ username: '', password: '' })
+  const [form, setForm] = useState({ email: '', password: '' })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -23,11 +23,11 @@ export default function LoginPage() {
     setError('')
     setLoading(true)
     try {
-      await login(form)
+      await login({ email: form.email.trim().toLowerCase(), password: form.password })
       toast.success('Logged in')
       navigate(location.state?.from?.pathname || '/', { replace: true })
     } catch (err) {
-      setError(getErrorMessage(err, 'Invalid username or password'))
+      setError(getErrorMessage(err, 'Invalid email or password.'))
     } finally {
       setLoading(false)
     }
@@ -37,8 +37,8 @@ export default function LoginPage() {
     <AuthShell title="Log in" subtitle="Log in to book seats and see your bookings.">
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label htmlFor="username" className="field-label">Username</label>
-          <input id="username" name="username" autoComplete="username" className="field" value={form.username} onChange={handleChange} required autoFocus />
+          <label htmlFor="email" className="field-label">Email</label>
+          <input id="email" name="email" type="email" autoComplete="email" className="field" value={form.email} onChange={handleChange} required autoFocus />
         </div>
         <div>
           <label htmlFor="password" className="field-label">Password</label>

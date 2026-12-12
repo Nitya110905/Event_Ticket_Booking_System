@@ -9,3 +9,8 @@ export async function register(details) {
   const { data } = await client.post('/auth/register', details)
   return data
 }
+
+export async function me() {
+  const { data } = await client.get('/auth/me')
+  return data
+}

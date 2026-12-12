@@ -12,21 +12,21 @@ describe('Navbar', () => {
   })
 
   it('shows the manage link only for admins', () => {
-    loginAs({ username: 'boss', is_admin: true })
+    loginAs({ email: 'boss@example.com', is_admin: true })
     renderWithProviders(<Navbar />)
     expect(screen.getByText('Manage events')).toBeInTheDocument()
     expect(screen.getByText('Admin')).toBeInTheDocument()
   })
 
   it('hides the manage link from regular users', () => {
-    loginAs({ username: 'sam' })
+    loginAs({ email: 'sam@example.com' })
     renderWithProviders(<Navbar />)
     expect(screen.getByText('My bookings')).toBeInTheDocument()
     expect(screen.queryByText('Manage events')).not.toBeInTheDocument()
   })
 
   it('logs out', async () => {
-    loginAs({ username: 'sam' })
+    loginAs({ email: 'sam@example.com' })
     renderWithProviders(<Navbar />)
     await userEvent.click(screen.getByRole('button', { name: /^log out$/i }))
     expect(localStorage.getItem('tv_token')).toBeNull()

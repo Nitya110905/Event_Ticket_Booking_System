@@ -6,8 +6,7 @@ import { useToast } from '../context/ToastContext'
 import { getErrorMessage } from '../utils/format'
 
 function validate(form) {
-  if (form.username.trim().length < 3) return 'Username must be at least 3 characters'
-  if (!/^\S+@\S+\.\S+$/.test(form.email)) return 'Enter a valid email address'
+  if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) return 'Enter a valid email address'
   if (form.password.length < 8) return 'Password must be at least 8 characters'
   if (form.password !== form.confirm) return 'Passwords do not match'
   return ''
@@ -17,7 +16,7 @@ export default function RegisterPage() {
   const { register, isAuthenticated } = useAuth()
   const toast = useToast()
   const navigate = useNavigate()
-  const [form, setForm] = useState({ username: '', email: '', password: '', confirm: '' })
+  const [form, setForm] = useState({ email: '', password: '', confirm: '' })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -35,11 +34,11 @@ export default function RegisterPage() {
     setError('')
     setLoading(true)
     try {
-      await register({ username: form.username.trim(), email: form.email.trim(), password: form.password })
+      await register({ email: form.email.trim().toLowerCase(), password: form.password })
       toast.success('Signed up and logged in')
       navigate('/', { replace: true })
     } catch (err) {
-      setError(getErrorMessage(err, 'Could not create your account'))
+      setError(getErrorMessage(err, 'The account was not created. Check the details and try again.'))
     } finally {
       setLoading(false)
     }
@@ -49,12 +48,8 @@ export default function RegisterPage() {
     <AuthShell title="Sign up" subtitle="You need an account to book seats.">
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         <div>
-          <label htmlFor="username" className="field-label">Username</label>
-          <input id="username" name="username" autoComplete="username" className="field" value={form.username} onChange={handleChange} autoFocus />
-        </div>
-        <div>
           <label htmlFor="email" className="field-label">Email</label>
-          <input id="email" name="email" type="email" autoComplete="email" className="field" value={form.email} onChange={handleChange} />
+          <input id="email" name="email" type="email" autoComplete="email" className="field" value={form.email} onChange={handleChange} autoFocus />
         </div>
         <div>
           <label htmlFor="password" className="field-label">Password</label>

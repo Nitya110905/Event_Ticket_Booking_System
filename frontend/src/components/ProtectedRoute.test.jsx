@@ -36,13 +36,13 @@ describe('ProtectedRoute', () => {
   })
 
   it('keeps regular users out of admin pages', () => {
-    loginAs({ username: 'sam', is_admin: false })
+    loginAs({ email: 'sam@example.com', is_admin: false })
     renderAt('/admin')
     expect(screen.getByText('events page')).toBeInTheDocument()
   })
 
   it('lets admins into admin pages', () => {
-    loginAs({ username: 'boss', is_admin: true })
+    loginAs({ email: 'boss@example.com', is_admin: true })
     renderAt('/admin')
     expect(screen.getByText('admin page')).toBeInTheDocument()
   })

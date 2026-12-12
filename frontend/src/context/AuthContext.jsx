@@ -12,19 +12,17 @@ function readStoredUser() {
   }
 }
 
-function extractSession(data, fallbackUsername) {
-  const token = data?.access ?? data?.token
-  const user = data?.user ?? { username: fallbackUsername }
-  return { token, user }
+function storeUser(user) {
+  localStorage.setItem(USER_KEY, JSON.stringify(user))
 }
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => (localStorage.getItem(TOKEN_KEY) ? readStoredUser() : null))
 
-  const saveSession = useCallback(({ token, user }) => {
-    localStorage.setItem(TOKEN_KEY, token)
-    localStorage.setItem(USER_KEY, JSON.stringify(user))
-    setUser(user)
+  const saveSession = useCallback((data) => {
+    localStorage.setItem(TOKEN_KEY, data.access)
+    storeUser(data.user)
+    setUser(data.user)
   }, [])
 
   const logout = useCallback(() => {
@@ -39,32 +37,32 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener('auth:logout', handleExpired)
   }, [])
 
-  const login = useCallback(
-    async (credentials) => {
-      const data = await authApi.login(credentials)
-      saveSession(extractSession(data, credentials.username))
-    },
-    [saveSession],
-  )
+  useEffect(() => {
+    if (!localStorage.getItem(TOKEN_KEY)) return
+    let active = true
+    authApi
+      .me()
+      .then((fresh) => {
+        if (active && fresh?.email && localStorage.getItem(TOKEN_KEY)) {
+          storeUser(fresh)
+          setUser(fresh)
+        }
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
 
-  const register = useCallback(
-    async (details) => {
-      const data = await authApi.register(details)
-      const session = extractSession(data, details.username)
-      if (session.token) {
-        saveSession(session)
-      } else {
-        await login({ username: details.username, password: details.password })
-      }
-    },
-    [login, saveSession],
-  )
+  const login = useCallback(async (credentials) => saveSession(await authApi.login(credentials)), [saveSession])
+
+  const register = useCallback(async (details) => saveSession(await authApi.register(details)), [saveSession])
 
   const value = useMemo(
     () => ({
       user,
       isAuthenticated: Boolean(user),
-      isAdmin: Boolean(user?.is_admin || user?.is_staff || user?.role === 'admin'),
+      isAdmin: Boolean(user?.is_admin),
       login,
       register,
       logout,
