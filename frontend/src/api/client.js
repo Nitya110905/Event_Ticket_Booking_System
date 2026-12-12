@@ -2,6 +2,7 @@ import axios from 'axios'
 
 export const TOKEN_KEY = 'tv_token'
 export const USER_KEY = 'tv_user'
+export const EXPIRED_KEY = 'tv_session_expired'
 
 const client = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000/api',
@@ -20,6 +21,7 @@ client.interceptors.response.use(
     if (error.response?.status === 401 && localStorage.getItem(TOKEN_KEY)) {
       localStorage.removeItem(TOKEN_KEY)
       localStorage.removeItem(USER_KEY)
+      sessionStorage.setItem(EXPIRED_KEY, '1')
       window.dispatchEvent(new Event('auth:logout'))
     }
     return Promise.reject(error)

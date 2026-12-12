@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import AuthShell from '../components/AuthShell'
+import { EXPIRED_KEY } from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { getErrorMessage } from '../utils/format'
@@ -13,6 +14,9 @@ export default function LoginPage() {
   const [form, setForm] = useState({ email: '', password: '' })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [expired] = useState(() => sessionStorage.getItem(EXPIRED_KEY) === '1')
+
+  useEffect(() => sessionStorage.removeItem(EXPIRED_KEY), [])
 
   if (isAuthenticated) return <Navigate to="/" replace />
 
@@ -35,6 +39,11 @@ export default function LoginPage() {
 
   return (
     <AuthShell title="Log in" subtitle="Log in to book seats and see your bookings.">
+      {expired && (
+        <p role="status" className="mb-4 rounded-md bg-white/70 px-3 py-2 text-sm font-medium text-ink">
+          Your session ended. Log in again to carry on.
+        </p>
+      )}
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label htmlFor="email" className="field-label">Email</label>

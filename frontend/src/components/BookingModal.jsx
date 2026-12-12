@@ -7,8 +7,6 @@ import { getCategory } from '../utils/categories'
 import { bookingTotal, validateTicketCount } from '../utils/events'
 import { formatAmount, formatPrice, formatShortDate, formatTime, getErrorMessage } from '../utils/format'
 
-const MAX_PER_ORDER = 10
-
 function MiniTicket({ event, stub, torn = false, children }) {
   const category = getCategory(event.category)
   return (
@@ -67,7 +65,6 @@ function Confirmed({ event, count, onClose }) {
 
 export default function BookingModal({ event, onClose, onBooked }) {
   const seats = Number(event.seats_available)
-  const limit = Math.min(seats, MAX_PER_ORDER)
   const [tickets, setTickets] = useState('1')
   const [serverError, setServerError] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -78,7 +75,7 @@ export default function BookingModal({ event, onClose, onBooked }) {
 
   const step = (delta) => {
     const current = Number(tickets) || 0
-    setTickets(String(Math.min(Math.max(current + delta, 1), limit)))
+    setTickets(String(Math.min(Math.max(current + delta, 1), seats)))
   }
 
   const handleSubmit = async (e) => {

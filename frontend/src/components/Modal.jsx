@@ -1,18 +1,44 @@
 import { useEffect, useRef } from 'react'
 
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
 export default function Modal({ title, onClose, children, size = 'max-w-md' }) {
   const panel = useRef(null)
+  const closeRef = useRef(onClose)
+  closeRef.current = onClose
 
   useEffect(() => {
-    const handleKey = (e) => e.key === 'Escape' && onClose()
-    document.addEventListener('keydown', handleKey)
+    const opener = document.activeElement
     document.body.style.overflow = 'hidden'
     panel.current?.focus()
+
+    const handleKey = (e) => {
+      if (e.key === 'Escape') {
+        closeRef.current()
+        return
+      }
+      if (e.key !== 'Tab' || !panel.current) return
+      const items = [...panel.current.querySelectorAll(FOCUSABLE)]
+      if (!items.length) return
+      const first = items[0]
+      const last = items[items.length - 1]
+      const outside = !panel.current.contains(document.activeElement) || document.activeElement === panel.current
+      if (e.shiftKey && (document.activeElement === first || outside)) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && (document.activeElement === last || outside)) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
+
+    document.addEventListener('keydown', handleKey)
     return () => {
       document.removeEventListener('keydown', handleKey)
       document.body.style.overflow = ''
+      if (opener instanceof HTMLElement && document.contains(opener)) opener.focus()
     }
-  }, [onClose])
+  }, [])
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={title}>
