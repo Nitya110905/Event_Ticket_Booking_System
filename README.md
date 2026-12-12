@@ -190,6 +190,8 @@ On top of the unit tests, the full flow was run in a real browser against the Dj
 - Ran end-to-end checks in a headless browser against the real API and database
 - Debugged tooling issues, for example jsdom and jest-dom version mismatches with Node 20 and a Windows timestamp quirk in a test
 
+The main prompts are in [prompts/prompts.md](prompts/prompts.md): one for each commit marked "Built by Claude", plus five for testing after the build.
+
 **Reflection**
 
 AI sped up the repetitive parts like form wiring, serializers, test setup and styling, so I could spend more time on the actual rules: when a booking is allowed, when it can be cancelled, how to stop two people buying the same seat and how errors reach the user. Writing tests first kept the generated code honest, since every piece had to pass checks I agreed with before it went in. I still reviewed every change and kept the commit history small and readable.
