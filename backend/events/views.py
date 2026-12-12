@@ -4,6 +4,7 @@ from rest_framework.exceptions import ValidationError
 
 from .models import Event
 from .permissions import IsAdminOrReadOnly, is_admin
+from .search import search_events
 from .serializers import EventSerializer
 
 
@@ -41,3 +42,10 @@ class EventDetailView(SavesSafely, generics.RetrieveUpdateDestroyAPIView):
     serializer_class = EventSerializer
     permission_classes = [IsAdminOrReadOnly]
     queryset = Event.objects.all()
+
+
+class EventSearchView(generics.ListAPIView):
+    serializer_class = EventSerializer
+
+    def get_queryset(self):
+        return search_events(self.request.query_params)
