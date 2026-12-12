@@ -115,8 +115,10 @@ export default function BookingsPage() {
   const confirmCancel = async () => {
     setCancelling(true)
     try {
-      await cancelBooking(pending.id)
-      setBookings((current) => current.map((b) => (b.id === pending.id ? { ...b, status: 'cancelled' } : b)))
+      const updated = await cancelBooking(pending.id)
+      setBookings((current) =>
+        current.map((b) => (b.id === pending.id ? { ...b, ...(updated?.id ? updated : {}), status: 'cancelled' } : b)),
+      )
       toast.success(`Booking cancelled. ${plural(pending.tickets, 'seat')} released.`)
       setPending(null)
     } catch (err) {

@@ -2,8 +2,8 @@ import client from './client'
 
 const unwrap = (data) => (Array.isArray(data) ? data : data.results ?? [])
 
-export async function fetchEvents() {
-  const { data } = await client.get('/events')
+export async function fetchEvents({ includePast = false } = {}) {
+  const { data } = await client.get('/events', { params: includePast ? { include_past: true } : undefined })
   return unwrap(data)
 }
 

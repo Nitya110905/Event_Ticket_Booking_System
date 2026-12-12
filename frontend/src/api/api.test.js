@@ -53,3 +53,18 @@ describe('api calls', () => {
     expect(config.headers.Authorization).toBe('Bearer abc')
   })
 })
+
+describe('admin event list', () => {
+  it('asks for past events only when told to', async () => {
+    const get = vi.spyOn(client, 'get').mockResolvedValue({ data: [] })
+    await events.fetchEvents()
+    await events.fetchEvents({ includePast: true })
+    expect(get).toHaveBeenNthCalledWith(1, '/events', { params: undefined })
+    expect(get).toHaveBeenNthCalledWith(2, '/events', { params: { include_past: true } })
+  })
+
+  it('loads the current user', async () => {
+    vi.spyOn(client, 'get').mockResolvedValue({ data: { email: 'a@b.c' } })
+    expect(await auth.me()).toEqual({ email: 'a@b.c' })
+  })
+})

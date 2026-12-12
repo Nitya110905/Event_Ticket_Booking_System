@@ -31,7 +31,7 @@ export default function AdminPage() {
     setLoading(true)
     setError('')
     try {
-      setEvents(await fetchEvents())
+      setEvents(await fetchEvents({ includePast: true }))
     } catch (err) {
       setError(getErrorMessage(err, 'The events list could not be loaded.'))
     } finally {

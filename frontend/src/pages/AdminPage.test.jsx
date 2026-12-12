@@ -21,7 +21,7 @@ const event = {
 describe('AdminPage', () => {
   beforeEach(() => {
     vi.resetAllMocks()
-    loginAs({ username: 'admin', is_admin: true })
+    loginAs({ email: 'admin@example.com', is_admin: true })
     eventsApi.fetchEvents.mockResolvedValue([event])
   })
 
@@ -38,6 +38,7 @@ describe('AdminPage', () => {
     const dialog = screen.getByRole('dialog')
     await userEvent.click(within(dialog).getByRole('button', { name: '+50' }))
     await userEvent.click(within(dialog).getByRole('button', { name: /^add seats$/i }))
+    expect(eventsApi.fetchEvents).toHaveBeenCalledWith({ includePast: true })
     expect(eventsApi.addSeats).toHaveBeenCalledWith(5, 50)
     expect(await screen.findByText('170')).toBeInTheDocument()
     expect(screen.getByTestId('summary')).toHaveTextContent('170 seats open')

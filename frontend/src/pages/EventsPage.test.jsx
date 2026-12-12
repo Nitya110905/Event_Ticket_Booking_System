@@ -16,7 +16,7 @@ const events = [
 describe('EventsPage', () => {
   beforeEach(() => {
     vi.resetAllMocks()
-    loginAs({ username: 'nitya' })
+    loginAs({ email: 'nitya@example.com' })
     eventsApi.fetchEvents.mockResolvedValue(events)
   })
 

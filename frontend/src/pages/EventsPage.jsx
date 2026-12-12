@@ -51,7 +51,9 @@ export default function EventsPage() {
   const handleBooked = (booking, count) => {
     setEvents((current) =>
       current.map((event) =>
-        event.id === selected.id ? { ...event, seats_available: Number(event.seats_available) - count } : event,
+        event.id === selected.id
+          ? { ...event, seats_available: booking?.event?.seats_available ?? Number(event.seats_available) - count }
+          : event,
       ),
     )
     toast.success(`Booked ${count} ${count === 1 ? 'ticket' : 'tickets'} for ${selected.name}`)
