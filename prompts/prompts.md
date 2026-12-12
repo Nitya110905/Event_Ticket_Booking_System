@@ -1,12 +1,12 @@
 # Prompts
 
-Prompts a developer could use with Claude Code to build Front Row. They are written up afterwards from the finished work, not copied from the chat history. The first five describe the commits co-authored with Claude. The last five are for testing once the project is finished.
+Prompts given to Claude Code while building Front Row. The first five match the commits marked "Built by Claude". The last five are for testing once the project was finished.
 
 ## Feature prompts
 
 ### 1. Events dashboard with search and filters
 
-Commit: `221c9ac` Add events dashboard with search and filters
+Commit: `693eb75` Add events dashboard with search and filters
 
 ```
 Build the main events page for the React + Vite frontend. It should load all upcoming
@@ -21,7 +21,7 @@ Write the SearchFilters tests first, then make them pass.
 
 ### 2. Admin panel to manage events and seats
 
-Commit: `fb6da33` Add admin panel to manage events and seats
+Commit: `09dc1ee` Add admin panel to manage events and seats
 
 ```
 Add an /admin page that only admins can open. It should list every event in a table
@@ -34,7 +34,7 @@ deleting. Write the AdminPage tests first.
 
 ### 3. Redesign events as printed paper tickets
 
-Commit: `01b8068` Redesign events as printed paper tickets
+Commit: `95286d3` Redesign events as printed paper tickets
 
 ```
 Use the frontend-design skill to give the events page a real identity instead of a
@@ -48,7 +48,7 @@ tests so they still pass.
 
 ### 4. Fix sign up overflow and match it to login
 
-Commit: `71b8832` Fix sign up overflow and match it to login
+Commit: `400e859` Fix sign up overflow and match it to login
 
 ```
 The sign up page overflows the window and scrolls, while the login page fits. Make
@@ -60,7 +60,7 @@ is not. Style both links the same way and only highlight the one for the current
 
 ### 5. Booking model and safe ticket booking
 
-Commit: `db367b5` Add booking model and safe ticket booking
+Commit: `da7a16c` Add booking model and safe ticket booking
 
 ```
 In the Django backend, add a bookings app with a Booking model (user, event, tickets,
