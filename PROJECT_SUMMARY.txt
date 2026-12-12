@@ -1,0 +1,138 @@
+FRONT ROW - EVENT TICKET BOOKING SYSTEM
+Project Summary
+=======================================
+
+1. WHAT IT IS
+-------------
+Front Row is a full-stack web app for browsing events and booking tickets.
+Users sign up, look through upcoming concerts, conferences, sports matches
+and theatre shows, search and filter them, book tickets and cancel bookings.
+Admins create, edit and delete events and add seats to them.
+
+It was built for the Incubyte TDD Kata, using test-driven development
+throughout, with tests committed before the code that makes them pass.
+
+
+2. MAIN FEATURES
+----------------
+Users
+  - Sign up and log in with email and password (JWT tokens)
+  - See all upcoming events, soonest first
+  - Search by name or venue, filter by category, date range and price range
+  - Book 1 or more tickets; the Book button is disabled for sold out or
+    started events
+  - "My Bookings" page with the total paid, and a Cancel button on
+    bookings that can still be cancelled
+
+Admins
+  - Admin page listing every event, including past ones
+  - Create, edit and delete events
+  - Add seats to an event
+
+Business rules enforced by the server
+  - Event codes are unique (case-insensitive)
+  - Ticket count must be a whole number, at least 1, and no more than
+    the seats left
+  - Events that have started can't be booked
+  - Each booking stores the user, event, tickets, total price (price at
+    booking time x tickets), booking time and status
+  - Only the person who booked can cancel, only before the event starts,
+    and only once; the seats go back to the event
+  - Two people booking the last seats at the same moment can't both get
+    them: the event row is locked while a booking is made
+
+
+3. TECH STACK
+-------------
+Backend
+  - Python 3.11
+  - Django 5.2                     web framework
+  - Django REST Framework 3.18     REST API
+  - djangorestframework-simplejwt  JWT login and refresh tokens
+  - PostgreSQL 17                  database
+  - psycopg 3                      PostgreSQL driver
+  - django-cors-headers            lets the frontend call the API
+  - dj-database-url, python-dotenv settings from environment variables
+  - pytest, pytest-django,
+    pytest-cov                     tests and coverage
+
+Frontend
+  - React 19                       single-page app
+  - Vite 6                         dev server and build
+  - Tailwind CSS 4                 styling
+  - React Router 7                 page routing and protected routes
+  - axios                          API calls with the token attached
+  - Vitest 3, React Testing
+    Library, jsdom                 component and unit tests
+  - ESLint 9                       linting
+
+Tools
+  - Git and GitHub                 version control
+  - Playwright                     browser checks and screenshots
+  - Claude Code                    AI assistant (see "My AI Usage" in README)
+
+
+4. HOW IT IS BUILT
+------------------
+Backend (backend/)
+  - accounts   custom user model with email login and user/admin roles;
+               register, login, refresh and "me" endpoints
+  - events     event model, CRUD, search, add seats, seed command with
+               8 sample events
+  - bookings   booking model and a service layer that books and cancels
+               inside database transactions with row locking
+  - config     settings, URLs and one error format for the whole API:
+               {"detail": "message"}
+
+  Prices are stored as whole paise in the database and shown as rupees in
+  the API, so there are no rounding errors.
+
+Frontend (frontend/src/)
+  - api/        axios client and calls for auth, events and bookings
+  - context/    login state and toast messages
+  - components/ event tickets, booking dialog, filters, forms and dialogs
+  - pages/      events, my bookings, admin, log in and sign up
+  - utils/      booking rules, formatting and categories
+
+  Design: a "printed paper ticket" look, with each event shown as a
+  ticket with a tear-off stub. It works on screens from 360px wide up.
+
+Database tables: users, events, bookings
+
+
+5. API ENDPOINTS
+----------------
+  POST   /api/auth/register          sign up
+  POST   /api/auth/login             log in
+  GET    /api/events                 upcoming events
+  GET    /api/events/search          search and filter
+  POST   /api/events                 create event (admin)
+  PUT    /api/events/:id             update event (admin)
+  DELETE /api/events/:id             delete event (admin)
+  POST   /api/events/:id/book        book tickets
+  POST   /api/events/:id/add-seats   add seats (admin)
+  GET    /api/bookings/me            my bookings
+  POST   /api/bookings/:id/cancel    cancel a booking
+
+
+6. TESTING
+----------
+  Backend   127 tests, all passing, 96% coverage
+  Frontend  89 tests in 15 files, all passing, 92.6% statement coverage
+  End to end: the full user and admin flow was run in a real browser
+  against the API and database.
+
+  Full results: docs/test-report.md
+
+
+7. RUNNING IT LOCALLY
+---------------------
+  Backend   cd backend, create a virtualenv, pip install -r requirements.txt,
+            copy .env.example to .env, then:
+            python manage.py migrate
+            python manage.py seed_events
+            python manage.py runserver 8000
+  Frontend  cd frontend, npm install, npm run dev
+            then open http://localhost:5173
+
+  Full setup steps are in README.md.
