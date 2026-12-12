@@ -4,6 +4,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from rest_framework import serializers
 
 
+# The API talks in rupees, but prices are stored as whole paise to avoid rounding errors.
 class RupeesField(serializers.DecimalField):
     def __init__(self, **kwargs):
         kwargs.setdefault("max_digits", 10)
@@ -26,6 +27,7 @@ class RupeesField(serializers.DecimalField):
 WHOLE_NUMBER = re.compile(r"^\s*-?\d+\s*$")
 
 
+# Stricter than IntegerField: rejects 2.5, true and similar values instead of quietly converting them.
 class WholeNumberField(serializers.Field):
     default_error_messages = {
         "invalid": "{label} must be a whole number.",

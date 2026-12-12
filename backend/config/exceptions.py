@@ -17,6 +17,7 @@ def first_message(data):
     return str(data) if data is not None else None
 
 
+# Every error comes back as {"detail": "..."} so the frontend always has one message to show.
 def api_exception_handler(exc, context):
     response = exception_handler(exc, context)
     if response is None:

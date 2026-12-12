@@ -48,6 +48,7 @@ class EventSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(f"An event with code {code} already exists.")
         return code
 
+    # The admin form only sends minutes, so an unchanged date on a past event shouldn't be rejected.
     def validate_date_time(self, value):
         if self.instance is not None and same_minute(value, self.instance.starts_at):
             return self.instance.starts_at

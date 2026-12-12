@@ -60,6 +60,7 @@ class AddSeatsView(APIView):
     def post(self, request, pk):
         serializer = AddSeatsSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        # Same lock as booking, so adding seats never overwrites a booking made at the same moment.
         with transaction.atomic():
             event = get_object_or_404(Event.objects.select_for_update(), pk=pk)
             event.seats_available += serializer.validated_data["seats"]

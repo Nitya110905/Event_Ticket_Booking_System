@@ -15,6 +15,7 @@ class AuthView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "auth"
 
+    # Without this, DRF turns a failed login into a 403 because these views have no authentication classes.
     def get_authenticate_header(self, request):
         return 'Bearer realm="api"'
 
