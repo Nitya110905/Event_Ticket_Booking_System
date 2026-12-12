@@ -138,7 +138,7 @@ Login and register are rate limited (20 requests a minute by default, `AUTH_THRO
 Backend (`cd backend && pytest --cov`):
 
 ```
-125 passed
+127 passed
 Coverage: 96% of application code (tests and migrations excluded)
 ```
 
@@ -148,11 +148,13 @@ Frontend (`cd frontend && npm run coverage`):
 
 ```
 Test Files  15 passed (15)
-     Tests  85 passed (85)
-Coverage: 92.4% statements, 86.3% branches, 92.4% lines
+     Tests  89 passed (89)
+Coverage: 92.6% statements, 86.6% branches, 92.6% lines
 ```
 
 Covers the booking rules, formatters, auth state, route guards, login and sign up forms, event tickets, booking dialog, search filters, events page, bookings page, admin page, toasts and API calls.
+
+The full output with coverage per file is in [docs/test-report.md](docs/test-report.md).
 
 On top of the unit tests, the full flow was run in a real browser against the Django API and PostgreSQL: sign up, filter by category, book two tickets, cancel the booking, then as admin reject a duplicate code, create an event, add seats, edit it and delete it.
 
