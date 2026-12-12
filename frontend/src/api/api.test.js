@@ -68,3 +68,14 @@ describe('admin event list', () => {
     expect(await auth.me()).toEqual({ email: 'a@b.c' })
   })
 })
+
+describe('expired sessions', () => {
+  it('clears the session and remembers why', async () => {
+    localStorage.setItem('tv_token', 'old')
+    const reject = client.interceptors.response.handlers[0].rejected
+    await expect(reject({ response: { status: 401 } })).rejects.toBeTruthy()
+    expect(localStorage.getItem('tv_token')).toBeNull()
+    expect(sessionStorage.getItem('tv_session_expired')).toBe('1')
+    sessionStorage.clear()
+  })
+})

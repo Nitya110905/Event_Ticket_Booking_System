@@ -28,6 +28,13 @@ describe('LoginPage', () => {
     await userEvent.click(screen.getByRole('button', { name: /log in/i }))
     expect(await screen.findByText('Invalid email or password.')).toBeInTheDocument()
   })
+
+  it('explains when the last session ran out', () => {
+    sessionStorage.setItem('tv_session_expired', '1')
+    renderWithProviders(<LoginPage />)
+    expect(screen.getByText(/your session ended/i)).toBeInTheDocument()
+    expect(sessionStorage.getItem('tv_session_expired')).toBeNull()
+  })
 })
 
 describe('RegisterPage', () => {

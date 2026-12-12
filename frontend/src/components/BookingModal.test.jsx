@@ -58,4 +58,27 @@ describe('BookingModal', () => {
     await userEvent.click(screen.getByRole('button', { name: /confirm/i }))
     expect(await screen.findByText('Not enough seats')).toBeInTheDocument()
   })
+
+  it('lets the stepper go up to every available seat', async () => {
+    render(<BookingModal event={{ ...event, seats_available: 12 }} onClose={() => {}} onBooked={() => {}} />)
+    const increase = screen.getByRole('button', { name: /increase/i })
+    for (let i = 0; i < 15; i += 1) await userEvent.click(increase)
+    expect(screen.getByLabelText(/^tickets$/i)).toHaveValue('12')
+  })
+
+  it('keeps focus inside the dialog and returns it on close', async () => {
+    const opener = document.createElement('button')
+    document.body.appendChild(opener)
+    opener.focus()
+    const { unmount } = render(<BookingModal event={event} onClose={() => {}} onBooked={() => {}} />)
+    const confirm = screen.getByRole('button', { name: /confirm/i })
+    confirm.focus()
+    await userEvent.tab()
+    expect(screen.getByRole('button', { name: /close/i })).toHaveFocus()
+    await userEvent.tab({ shift: true })
+    expect(confirm).toHaveFocus()
+    unmount()
+    expect(opener).toHaveFocus()
+    opener.remove()
+  })
 })
