@@ -45,3 +45,8 @@ class TestUser:
     def test_string_is_the_email(self):
         user = User.objects.create_user(email="asha@example.com", password="s3cret-pass")
         assert str(user) == "asha@example.com"
+
+    def test_database_rejects_case_variants_of_an_email(self):
+        User.objects.create_user(email="asha@example.com", password="s3cret-pass")
+        with pytest.raises(IntegrityError):
+            User.objects.bulk_create([User(email="Asha@Example.com", password="x")])
