@@ -147,6 +147,25 @@ class TestUpdateEvent:
         event.refresh_from_db()
         assert event.name == "New"
 
+    def test_past_event_can_be_edited_when_the_date_is_unchanged(self, admin_client, make_event):
+        starts_at = (timezone.now() - timedelta(days=2)).replace(second=37, microsecond=123456)
+        event = make_event(code="OLD-1", starts_at=starts_at)
+        same_minute = starts_at.replace(second=0, microsecond=0).isoformat()
+        response = admin_client.put(
+            detail(event.id), payload(event_code="OLD-1", name="Renamed", date_time=same_minute), format="json"
+        )
+        assert response.status_code == 200
+        event.refresh_from_db()
+        assert event.name == "Renamed"
+        assert event.starts_at == starts_at
+
+    def test_moving_an_event_into_the_past_is_rejected(self, admin_client, make_event):
+        event = make_event(code="NEW-1")
+        past = (timezone.now() - timedelta(days=1)).isoformat()
+        response = admin_client.put(detail(event.id), payload(event_code="NEW-1", date_time=past), format="json")
+        assert response.status_code == 400
+        assert response.json()["detail"] == "The event date must be in the future."
+
     def test_regular_users_cannot_update(self, user_client, make_event):
         event = make_event(name="Old")
         assert user_client.put(detail(event.id), payload(), format="json").status_code == 403
