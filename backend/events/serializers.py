@@ -3,7 +3,7 @@ import re
 from django.utils import timezone
 from rest_framework import serializers
 
-from .fields import RupeesField
+from .fields import RupeesField, WholeNumberField
 from .models import Event
 
 CODE_PATTERN = re.compile(r"^[A-Z0-9][A-Z0-9-]{0,31}$")
@@ -49,3 +49,16 @@ class EventSerializer(serializers.ModelSerializer):
         if changed and value <= timezone.now():
             raise serializers.ValidationError("The event date must be in the future.")
         return value
+
+
+MAX_SEATS_PER_ADD = 100_000
+
+
+class AddSeatsSerializer(serializers.Serializer):
+    seats = WholeNumberField(
+        label_text="Seats",
+        minimum_message="Add at least 1 seat.",
+        maximum=MAX_SEATS_PER_ADD,
+        maximum_message=f"You can add at most {MAX_SEATS_PER_ADD} seats at a time.",
+        error_messages={"required": "Send the number of seats to add."},
+    )

@@ -1,11 +1,14 @@
-from django.db import IntegrityError
+from django.db import IntegrityError, transaction
+from django.shortcuts import get_object_or_404
 from rest_framework import generics
 from rest_framework.exceptions import ValidationError
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from .models import Event
-from .permissions import IsAdminOrReadOnly, is_admin
+from .permissions import IsAdminOrReadOnly, IsAdminRole, is_admin
 from .search import search_events
-from .serializers import EventSerializer
+from .serializers import AddSeatsSerializer, EventSerializer
 
 
 def duplicate_code_error(serializer):
@@ -49,3 +52,16 @@ class EventSearchView(generics.ListAPIView):
 
     def get_queryset(self):
         return search_events(self.request.query_params)
+
+
+class AddSeatsView(APIView):
+    permission_classes = [IsAdminRole]
+
+    def post(self, request, pk):
+        serializer = AddSeatsSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        with transaction.atomic():
+            event = get_object_or_404(Event.objects.select_for_update(), pk=pk)
+            event.seats_available += serializer.validated_data["seats"]
+            event.save(update_fields=["seats_available", "updated_at"])
+        return Response(EventSerializer(event).data)
