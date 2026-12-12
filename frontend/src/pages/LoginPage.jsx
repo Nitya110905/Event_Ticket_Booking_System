@@ -49,7 +49,7 @@ export default function LoginPage() {
           {loading ? 'Logging in...' : 'Log in'}
         </button>
       </form>
-      <p className="mt-6 text-sm text-ink-soft">
+      <p className="mt-5 text-sm text-ink-soft">
         No account yet?{' '}
         <Link to="/register" className="font-semibold text-ink underline underline-offset-4">
           Create an account

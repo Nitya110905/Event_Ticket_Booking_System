@@ -64,7 +64,7 @@ export default function RegisterPage() {
           {loading ? 'Signing up...' : 'Sign up'}
         </button>
       </form>
-      <p className="mt-6 text-sm text-ink-soft">
+      <p className="mt-5 text-sm text-ink-soft">
         Already have an account?{' '}
         <Link to="/login" className="font-semibold text-ink underline underline-offset-4">
           Log in
