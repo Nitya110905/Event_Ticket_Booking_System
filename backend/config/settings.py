@@ -92,7 +92,6 @@ REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_THROTTLE_RATES": {"auth": os.environ.get("AUTH_THROTTLE_RATE", "20/min")},
     "EXCEPTION_HANDLER": "config.exceptions.api_exception_handler",
-    "UNAUTHENTICATED_USER": None,
 }
 
 SIMPLE_JWT = {
