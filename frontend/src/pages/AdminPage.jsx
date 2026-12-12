@@ -212,7 +212,7 @@ export default function AdminPage() {
       {deleteTarget && (
         <ConfirmDialog
           title="Delete event?"
-          message={`${deleteTarget.name} (${deleteTarget.event_code}) will be removed and can no longer be booked. You can't undo this.`}
+          message={`${deleteTarget.name} (${deleteTarget.event_code}) and every booking made for it will be removed. You can't undo this.`}
           confirmLabel="Delete event"
           danger
           busy={deleting}
